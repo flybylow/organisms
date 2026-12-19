@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import catalog from "./chapters.json";
 
 const ANGSTROM_PER_NM = 10;
 const ANGSTROM_PER_UM = 10_000;
@@ -30,261 +31,25 @@ const sourceEl = document.querySelector("#source");
 const kickerEl = document.querySelector("#kicker");
 const prevModel = document.querySelector("#prev-model");
 const nextModel = document.querySelector("#next-model");
+const viewTypeEl = document.querySelector("#view-type");
+const scaleNoteEl = document.querySelector("#scale-note");
+const provenanceEl = document.querySelector("#provenance");
+const colourNoteEl = document.querySelector("#colour-note");
+const partMarksEl = document.querySelector("#part-marks");
+const partLinesEl = document.querySelector("#part-lines");
+let partMarks = [];
 
-const MODELS = [
-  {
-    title: "Cytochrome c-553",
-    organism: "Sporosarcina pasteurii",
-    url: "/models/cytochrome-c-553/cytochrome-c-553-surface.glb",
-    units: "angstrom",
-    subject: "protein",
-    color: "#a33d3a",
-    notes: [
-      "The protein, not the whole cell. Older papers call this organism Bacillus pasteurii.",
-      "Shows an iron-heme electron-shuttle protein, as a molecular surface.",
-      "The red is the colour of cytochrome in solution. A single molecule is far too small to see.",
-      "Colonies of this bacterium are creamy white to pale cream. This view shows the protein, so the red belongs to the molecule.",
-    ],
-    source: {
-      links: [
-        ["NIH 3D", "https://3d.nih.gov/entries/10494"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "Cytochrome c-553 surface, NIH 3D entry 10494, from PDB 1C75. Structure by Benini, Ciurli, Rypniewski, and Wilson. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "Cytochrome c7",
-    organism: "Geobacter sulfurreducens",
-    url: "/models/cytochrome-c7-ppca/cytochrome-c7-ppca-surface.glb",
-    units: "angstrom",
-    subject: "protein",
-    color: "#a33d3a",
-    notes: [
-      "The protein PpcA, not the whole cell.",
-      "Shows a three-heme electron-transfer protein, as a molecular surface.",
-      "The red is the colour of this heme protein. Geobacter colonies look pinkish-red for the same reason: the cells are full of these cytochromes.",
-    ],
-    source: {
-      links: [
-        ["NIH 3D", "https://3d.nih.gov/entries/20160"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "Cytochrome c7 (PpcA) surface, NIH 3D entry 20160, from PDB 1OS6. Structure by Pokkuluri, Londer, Duke, Long, and Schiffer. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "E. coli",
-    organism: "Escherichia coli",
-    url: "/models/e-coli-simple/e-coli-simple.glb",
-    units: "typical",
-    subject: "cell",
-    typicalLongestUm: 2,
-    color: "#e4e0d6",
-    roughness: 0.62,
-    notes: [
-      "A simple teaching model of the cell, not a measured structure.",
-      "The mesh is scaled to a typical length of 2 μm. Real cells are often about 1–2 μm long.",
-      "Living E. coli cells are nearly colourless. Colonies on ordinary agar look grayish-white to cream.",
-    ],
-    source: {
-      links: [["NIH 3D", "https://3d.nih.gov/entries/17609"]],
-      more: "E Coli Simple Model, NIH 3D entry 17609, created by akhasawneh. Licence: Public Domain.",
-    },
-  },
-  {
-    title: "Flagellar motor",
-    organism: "Salmonella enterica",
-    url: "/models/flagellar-motor-hook/flagellar-motor-hook-surface.glb",
-    units: "angstrom",
-    subject: "motor",
-    color: "#d5cfc3",
-    roughness: 0.5,
-    notes: [
-      "The motor and hook, not the whole cell.",
-      "From Salmonella. The same kind of rotary motor turns the swimming tail of many bacteria.",
-      "These proteins have no strong colour of their own. The pale surface is closer to that than a scientific display colour.",
-    ],
-    source: {
-      links: [
-        ["NIH 3D", "https://3d.nih.gov/entries/16386"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "Flagellar motor-hook surface, NIH 3D entry 16386, from PDB 7CGO. Structure by Tan, Chang, Wang, Xu, Zhou, Zhang, and Zhu. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "Flagellar filament",
-    organism: "Salmonella enterica",
-    url: "/models/flagellar-filament/flagellar-filament-surface.glb",
-    units: "angstrom",
-    subject: "filament",
-    color: "#d5cfc3",
-    roughness: 0.5,
-    notes: [
-      "A segment of the filament and its cap, not the whole cell.",
-      "From Salmonella. This is the outer part of the swimming tail.",
-      "These proteins have no strong colour of their own. The pale surface is closer to that than a scientific display colour.",
-    ],
-    source: {
-      links: [
-        ["NIH 3D", "https://3d.nih.gov/entries/23219"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "Flagellar cap-filament surface, NIH 3D entry 23219, from PDB 9GNZ. Structure by Qin, Einenkel, Erhardt, and Bergeron. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "Gram-negative bacilli",
-    organism: "Rod with polar flagella",
-    url: "/models/gram-negative-bacilli-rcsi/gram-negative-bacilli-flagella-um.glb",
-    units: "micrometre",
-    subject: "cell",
-    typicalLongestUm: 2,
-    keepMaterials: true,
-    notes: [
-      "A teaching model of a rod with a flagellum at each end. The file is named Listeria, but the Sketchfab title is a gram-negative rod.",
-      "The cell body is scaled to a typical length of 2 μm. The flagella are longer than the body, as they can be on a real cell.",
-      "The file colour is purple. A living rod is nearly colourless.",
-    ],
-    source: {
-      links: [
-        ["Sketchfab", "https://sketchfab.com/3d-models/gram-negative-bacilli-flagella-570435829254498995b63db723709877"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "\"Gram-negative bacilli flagella\" (https://skfb.ly/6urtC) by RCSI is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "Bacillus thuringiensis",
-    organism: "Bacillus thuringiensis",
-    url: "/models/bacillus-thuringiensis/bacillus-thuringiensis-um.glb",
-    units: "micrometre",
-    subject: "cell",
-    typicalLongestUm: 4,
-    keepMaterials: true,
-    notes: [
-      "A rod with flagella. This file does not show an endospore or the crystal protein.",
-      "The cell body is scaled to a typical length of 4 μm. Real cells are often about 3–5 μm long.",
-      "The green body and yellow flagella are the file colours. A living cell is closer to colourless.",
-    ],
-    source: {
-      links: [
-        ["Sketchfab", "https://sketchfab.com/3d-models/microughs-bacillus-thuringiensis-jljmsc-3f2ee3aac8664735abd8e1dd0d768a3d"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "\"microughs_Bacillus thuringiensis_JL/JM/SC\" (https://skfb.ly/o76qq) by Sewing0228 is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "Gallionella stalk",
-    organism: "Gallionella ferruginea",
-    url: "/models/gallionella-stalk/gallionella-stalk.glb",
-    units: "micrometre",
-    subject: "stalk",
-    keepMaterials: true,
-    notes: [
-      "A generated twisted ribbon, not a scanned stalk. The small cell at one end is kidney-shaped.",
-      "The stalk is 0.4 μm wide. This file is a 40 μm segment. Real stalks can reach about 400 μm.",
-      "The rust colour is the iron oxide of the stalk, not the colour of the cell.",
-    ],
-    source: {
-      links: [],
-      more: "Generated in Blender for this viewer. Shape and size follow published Gallionella stalk measurements: about 0.3–0.5 μm wide, up to about 400 μm long.",
-    },
-  },
-  {
-    title: "Leptothrix sheath",
-    organism: "Leptothrix ochracea",
-    url: "/models/leptothrix-sheath/leptothrix-sheath.glb",
-    units: "micrometre",
-    subject: "sheath",
-    keepMaterials: true,
-    notes: [
-      "A generated hollow tube, not a scanned sheath. The open end shows that the tube is empty.",
-      "Outer diameter 1.35 μm, inner diameter 1.08 μm. This file is a 40 μm segment. Real sheaths can reach about 2 mm.",
-      "The rust colour is the iron oxide on the sheath.",
-    ],
-    source: {
-      links: [],
-      more: "Generated in Blender for this viewer. Shape and size follow published Leptothrix sheath measurements: about 1.35 μm outer diameter, length from about 10 μm to 2 mm.",
-    },
-  },
-  {
-    title: "Curved rod",
-    organism: "Geobacter and Shewanella",
-    url: "/models/curved-rod/curved-rod.glb",
-    units: "micrometre",
-    subject: "cell",
-    typicalLongestUm: 2.5,
-    keepMaterials: true,
-    notes: [
-      "A generated curved rod for Geobacter and Shewanella. It is not a scanned cell.",
-      "The rod is about 2.5 μm long and 0.5 μm wide. Real cells are often about 2–3 μm long.",
-      "The pale rose tint stands in for cells rich in cytochromes. Colonies of these bacteria look pinkish-red.",
-    ],
-    source: {
-      links: [],
-      more: "Generated in Blender for this viewer. A slightly curved rod at a typical length of 2.5 μm.",
-    },
-  },
-  {
-    title: "Sporulating rod",
-    organism: "Bacillus, sporulating",
-    url: "/models/sporulating-rod/sporulating-rod.glb",
-    units: "micrometre",
-    subject: "cell",
-    typicalLongestUm: 4.5,
-    keepMaterials: true,
-    notes: [
-      "A generated sporulating rod. The Sewing Bacillus model is a growing cell with flagella, and it has no endospore.",
-      "The rod is 4.5 μm long and 0.9 μm wide. The endospore is about 1.4 μm long. One side is opened so the spore can be seen.",
-      "The pale colour is close to a living Bacillus cell. The spore is shown lighter.",
-    ],
-    source: {
-      links: [],
-      more: "Generated in Blender for this viewer. A sporulating rod with one endospore, at a typical Bacillus size.",
-    },
-  },
-  {
-    title: "Bacterial cell",
-    organism: "Illustration, not one species",
-    url: "/models/bacterial-cell-wen/bacterial-cell-model-um.glb",
-    units: "micrometre",
-    subject: "cell",
-    typicalLongestUm: 2,
-    keepMaterials: true,
-    notes: [
-      "A cutaway illustration of a rod-shaped cell, with pili and an opened wall. It is not a measured cell of one species.",
-      "The cell body is scaled to a typical length of 2 μm. The pili and the opened end are part of the drawing, not a measured length.",
-      "The colours are the illustrator's colours, kept so the cutaway stays readable. A living rod is nearly colourless.",
-    ],
-    source: {
-      links: [
-        ["Sketchfab", "https://sketchfab.com/3d-models/bacterial-cell-model-d8d0207a54b443f68c24deb7673d5f55"],
-        ["CC BY", "https://creativecommons.org/licenses/by/4.0/"],
-      ],
-      more: "\"Bacterial Cell Model\" (https://skfb.ly/oYA6r) by Wen is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0.",
-    },
-  },
-  {
-    title: "Cyanobacteria filament",
-    organism: "Filament, not one species",
-    url: "/models/cyanobacteria-filament/cyanobacteria-filament.glb",
-    units: "micrometre",
-    subject: "filament",
-    keepMaterials: true,
-    notes: [
-      "A generated chain of cells, not a scan of one species. Filament widths vary a lot.",
-      "This filament is 6 μm wide and about 29 μm long. Some Oscillatoria filaments are in that width range.",
-      "The blue-green colour is the usual colour of cyanobacteria.",
-    ],
-    source: {
-      links: [],
-      more: "Generated in Blender for this viewer. A short filament at a typical width, not a measured specimen.",
-    },
-  },
-];
+const CHAPTERS = catalog.chapters;
+const MODELS = CHAPTERS.flatMap((chapter, chapterIndex) =>
+  chapter.steps.map((step, stepIndex) => ({
+    ...step,
+    chapterIndex,
+    stepIndex,
+    chapterTitle: chapter.title,
+    chapterSteps: chapter.steps.length,
+    cellUm: chapter.cellUm,
+  })),
+);
 
 let modelIndex = 0;
 let currentModel = MODELS[0];
@@ -386,6 +151,13 @@ let dragging = false;
 let lastX = 0;
 let lastY = 0;
 let autoZoom = null;
+// One slow turn about every 52 seconds. Dragging pauses it; it eases back after release.
+const SPIN_RAD_PER_SEC = (Math.PI * 2) / 52;
+const SPIN_RESUME_MS = 700;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let lastSpinAt = 0;
+let spinResumeAt = 0;
+let spinAmount = reduceMotion.matches ? 0 : 1;
 
 function resize() {
   const width = canvas.clientWidth || window.innerWidth;
@@ -736,8 +508,38 @@ function prepare(root) {
     ? currentModel.typicalLongestUm * ANGSTROM_PER_UM
     : Math.max(size.x, size.y, size.z);
   sizeEl.textContent = formatSize(size);
+  scaleNoteEl.textContent = formatScaleNote(size);
   hairEl.textContent = formatHair(modelLongestA);
   return size;
+}
+
+function formatScaleNote(size) {
+  const longestA = Math.max(size.x, size.y, size.z);
+  let text;
+  if (currentModel.units === "angstrom") {
+    const nm = longestA / ANGSTROM_PER_NM;
+    text = `~${nm < 10 ? nm.toFixed(1) : Math.round(nm)} nm`;
+  } else if (currentModel.typicalLongestUm) {
+    text = `~${currentModel.typicalLongestUm} µm`;
+  } else {
+    const um = longestA / ANGSTROM_PER_UM;
+    text = `~${um >= 10 ? um.toFixed(0) : um.toFixed(1)} µm`;
+  }
+  if (currentModel.viewType !== "PART" || !currentModel.cellUm) return text;
+  const partUm = currentModel.subject === "cell" && currentModel.typicalLongestUm
+    ? currentModel.typicalLongestUm
+    : longestA / ANGSTROM_PER_UM;
+  const jump = currentModel.cellUm / partUm;
+  if (jump >= 1.5) {
+    const times = jump >= 10 ? Math.round(jump) : jump.toFixed(1);
+    return `${text} · ~${times}× closer`;
+  }
+  if (jump <= 0.67) {
+    const times = 1 / jump;
+    const shown = times >= 10 ? Math.round(times) : times.toFixed(1);
+    return `${text} · ~${shown}× wider`;
+  }
+  return text;
 }
 
 function turnProtein(dx, dy) {
@@ -747,6 +549,29 @@ function turnProtein(dx, dy) {
   const yaw = new THREE.Quaternion().setFromAxisAngle(up, dx * speed);
   const pitch = new THREE.Quaternion().setFromAxisAngle(right, dy * speed);
   protein.quaternion.premultiply(pitch).premultiply(yaw);
+}
+
+function pauseSpin() {
+  spinAmount = 0;
+  spinResumeAt = Number.POSITIVE_INFINITY;
+}
+
+function releaseSpin() {
+  spinResumeAt = performance.now() + SPIN_RESUME_MS;
+}
+
+function stepAutoSpin(now) {
+  const dt = lastSpinAt ? Math.min(0.05, (now - lastSpinAt) / 1000) : 0;
+  lastSpinAt = now;
+  if (reduceMotion.matches || dragging || now < spinResumeAt || !protein.children.length) {
+    if (dragging || reduceMotion.matches) spinAmount = 0;
+    return;
+  }
+  spinAmount = Math.min(1, spinAmount + dt / 0.9);
+  if (spinAmount <= 0 || dt <= 0) return;
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  const yaw = new THREE.Quaternion().setFromAxisAngle(up, SPIN_RAD_PER_SEC * spinAmount * dt);
+  protein.quaternion.premultiply(yaw);
 }
 
 function zoomBy(factor) {
@@ -765,6 +590,7 @@ function zoomBy(factor) {
 
 canvas.addEventListener("pointerdown", (event) => {
   stopAutoZoom();
+  pauseSpin();
   dragging = true;
   lastX = event.clientX;
   lastY = event.clientY;
@@ -780,10 +606,12 @@ canvas.addEventListener("pointermove", (event) => {
 
 canvas.addEventListener("pointerup", () => {
   dragging = false;
+  releaseSpin();
 });
 
 canvas.addEventListener("pointercancel", () => {
   dragging = false;
+  releaseSpin();
 });
 
 canvas.addEventListener(
@@ -799,13 +627,106 @@ zoomIn.addEventListener("click", () => zoomBy(0.82));
 zoomOut.addEventListener("click", () => zoomBy(1.22));
 hairLink.addEventListener("click", () => setView(viewMode === "hair" ? "full" : "hair"));
 
+function clearPartMarks() {
+  partMarks = [];
+  partMarksEl.hidden = true;
+  partLinesEl.replaceChildren();
+  partMarksEl.querySelectorAll(".part-mark").forEach((node) => node.remove());
+}
+
+function addPartMarks(root) {
+  clearPartMarks();
+  if (!currentModel.marks?.length) return;
+  partMarksEl.hidden = false;
+  for (const mark of currentModel.marks) {
+    const anchor = new THREE.Object3D();
+    anchor.position.fromArray(mark.at);
+    root.add(anchor);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "part-mark";
+    button.textContent = mark.label;
+    button.addEventListener("click", () => {
+      const target = MODELS.findIndex(
+        (model) => model.chapterIndex === currentModel.chapterIndex && model.title === mark.title,
+      );
+      if (target >= 0) showModel(target);
+    });
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("r", "3.2");
+    dot.setAttribute("fill", "#e4c48a");
+    partLinesEl.append(line, dot);
+    partMarksEl.append(button);
+    partMarks.push({ anchor, button, line, dot, lift: mark.lift || 0 });
+  }
+}
+
+function updatePartMarks() {
+  if (!partMarks.length || viewMode === "hair") {
+    partMarksEl.hidden = true;
+    return;
+  }
+  partMarksEl.hidden = false;
+  const width = canvas.clientWidth || window.innerWidth;
+  const height = canvas.clientHeight || window.innerHeight;
+  const rect = canvas.getBoundingClientRect();
+  camera.updateMatrixWorld();
+  const placed = [];
+  for (const mark of partMarks) {
+    const world = mark.anchor.getWorldPosition(new THREE.Vector3());
+    const projected = world.clone().project(camera);
+    const x = rect.left + (projected.x * 0.5 + 0.5) * width;
+    const y = rect.top + (-projected.y * 0.5 + 0.5) * height;
+    const visible = projected.z > -1 && projected.z < 1 && Number.isFinite(x) && Number.isFinite(y);
+    mark.button.hidden = !visible;
+    mark.line.style.display = visible ? "" : "none";
+    mark.dot.style.display = visible ? "" : "none";
+    if (!visible) continue;
+    mark.dot.setAttribute("cx", String(x));
+    mark.dot.setAttribute("cy", String(y));
+    const labelWidth = mark.button.offsetWidth || 72;
+    const center = new THREE.Vector3(0, 0, 0).project(camera);
+    const cx = rect.left + (center.x * 0.5 + 0.5) * width;
+    const cy = rect.top + (-center.y * 0.5 + 0.5) * height;
+    let dx = x - cx;
+    let dy = y - cy;
+    const span = Math.hypot(dx, dy) || 1;
+    dx /= span;
+    dy /= span;
+    let labelY = y + dy * 52 + mark.lift * 28;
+    const flip = dx < -0.15 || x + 64 + labelWidth > rect.right - 8;
+    let labelX = flip ? x + dx * 52 - labelWidth : x + dx * 52;
+    if (!flip && labelX < x + 42) labelX = x + 42;
+    if (flip && labelX + labelWidth > x - 42) labelX = x - 42 - labelWidth;
+    mark.button.classList.toggle("flip", flip);
+    labelX = THREE.MathUtils.clamp(labelX, rect.left + 14, rect.right - labelWidth - 8);
+    for (const other of placed) {
+      if (Math.abs(labelY - other.y) < 16 && Math.abs(labelX - other.x) < 140) labelY = other.y + 16;
+    }
+    labelY = THREE.MathUtils.clamp(labelY, rect.top + 16, rect.bottom - 16);
+    placed.push({ x: labelX, y: labelY });
+    mark.button.style.transform = `translate(${labelX}px, ${labelY}px) translateY(-50%)`;
+    const lineEndX = flip ? labelX + labelWidth + 8 : labelX - 8;
+    mark.line.setAttribute("x1", String(x));
+    mark.line.setAttribute("y1", String(y));
+    mark.line.setAttribute("x2", String(lineEndX));
+    mark.line.setAttribute("y2", String(labelY));
+  }
+}
+
 function showModel(index) {
   modelIndex = (index + MODELS.length) % MODELS.length;
   currentModel = MODELS[modelIndex];
   titleEl.textContent = currentModel.title;
   organismEl.innerHTML = `<em>${currentModel.organism}</em>`;
-  kickerEl.textContent = "Organism viewer";
+  kickerEl.textContent = currentModel.chapterTitle;
   modelCount.textContent = `${modelIndex + 1} / ${MODELS.length}`;
+  viewTypeEl.textContent = `${currentModel.viewType} · ${currentModel.stepIndex + 1} / ${currentModel.chapterSteps}`;
+  provenanceEl.textContent = currentModel.provenance;
+  colourNoteEl.textContent = currentModel.colourNote;
+  scaleNoteEl.textContent = "Measuring…";
+  canvas.setAttribute("aria-label", `3D view of ${currentModel.title}`);
   markerLabel.textContent = currentModel.subject;
   hairUnitEl.textContent = currentModel.units === "angstrom"
     ? "1 unit = 1 Å = 0.1 nm."
@@ -823,11 +744,13 @@ function showModel(index) {
 
   while (protein.children.length) protein.remove(protein.children[0]);
   protein.quaternion.identity();
+  clearPartMarks();
 
   loader.load(
     currentModel.url,
     (gltf) => {
       prepare(gltf.scene);
+      addPartMarks(gltf.scene);
       protein.add(gltf.scene);
       setView("full");
     },
@@ -850,12 +773,14 @@ resize();
 
 function tick(now) {
   stepAutoZoom(now);
+  stepAutoSpin(now);
   if (hairRing.visible) {
     hairRing.quaternion.copy(camera.quaternion);
     hairGuides.quaternion.copy(camera.quaternion);
   }
   updateMarker();
   updateHairLabel();
+  updatePartMarks();
   updateGuideFade();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);

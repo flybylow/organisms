@@ -94,6 +94,23 @@ h1 {
   color: var(--muted);
 }
 
+.view-type,
+.view-fact {
+  margin: 6px 0 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.view-type {
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.view-fact {
+  color: var(--muted);
+}
+
 .switch {
   display: flex;
   align-items: center;
@@ -285,6 +302,62 @@ h1 {
   color: var(--ink);
   font: 18px/1 "Avenir Next", "Segoe UI", sans-serif;
   cursor: pointer;
+}
+
+.part-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.part-marks[hidden] {
+  display: none;
+}
+
+.part-marks svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.part-marks line {
+  stroke: rgba(243, 239, 230, 0.72);
+  stroke-width: 1;
+}
+
+.part-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  border: 0;
+  padding: 2px 5px;
+  background: rgba(18, 16, 14, 0.72);
+  color: var(--ink);
+  font: 12px/1 "Avenir Next", "Segoe UI", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(-999px, -999px);
+}
+
+.part-mark::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e4c48a;
+  transform: translateY(-50%);
+}
+
+.part-mark.flip::before {
+  right: auto;
+  left: calc(100% + 6px);
 }
 
 .marker {

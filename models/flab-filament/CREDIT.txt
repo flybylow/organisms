@@ -1,6 +1,6 @@
 FlaB flagellar filament structure
-File: 9OXK.cif
-This is the PDB coordinate file, not a viewer mesh yet.
+Files: 9OXK.cif
+Viewer mesh: 9OXK-surface.glb, a molecular surface built from the coordinate file. Coordinates stay in ångströms.
 
 Organism: Shewanella oneidensis MR-1
 Shows: a segment of the FlaB flagellar filament

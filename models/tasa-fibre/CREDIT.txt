@@ -1,0 +1,16 @@
+TasA biofilm fibre surface
+Files: 8AUR.cif, 8AUR-surface.glb
+
+Organism: Bacillus subtilis
+Shows: a segment of the TasA fibre, with every chain in the file
+
+PDB structure: https://www.rcsb.org/structure/8AUR
+Download: https://files.rcsb.org/download/8AUR.cif
+
+The GLB is a molecular surface built from the coordinate file for this viewer.
+Coordinates stay in ångströms.
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: PDB 8AUR.

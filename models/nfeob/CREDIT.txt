@@ -1,0 +1,16 @@
+NFeoB iron-uptake protein surface
+Files: 3W5I.cif, 3W5I-surface.glb
+
+Organism: Gallionella capsiferriformans
+Shows: chain A of NFeoB, used as a close species proxy for Gallionella ferruginea
+
+PDB structure: https://www.rcsb.org/structure/3W5I
+Download: https://files.rcsb.org/download/3W5I.cif
+
+The GLB is a molecular surface built from the coordinate file for this viewer.
+Coordinates stay in ångströms.
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: PDB 3W5I.

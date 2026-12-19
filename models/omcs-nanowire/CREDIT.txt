@@ -1,6 +1,6 @@
 OmcS nanowire structure
-File: 6EF8.cif
-This is the PDB coordinate file, not a viewer mesh yet.
+Files: 6EF8.cif
+Viewer mesh: 6EF8-surface.glb, a molecular surface built from the coordinate file. Coordinates stay in ångströms.
 
 Organism: Geobacter sulfurreducens PCA
 Shows: a segment of the OmcS cytochrome nanowire

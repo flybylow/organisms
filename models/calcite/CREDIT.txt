@@ -1,0 +1,13 @@
+Calcite crystal
+File: calcite.glb
+
+Generated in Blender for this viewer. This is not a measured grain.
+
+Organism: Sporosarcina pasteurii
+Shows: a rhombohedron standing in for the calcite this bacterium precipitates
+The long side is about 2 μm. That size is a drawing choice, not a measured crystal.
+
+Scale: 1 unit = 1 μm. The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

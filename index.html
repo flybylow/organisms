@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cytochrome c-553 · Organisms</title>
+    <title>Shewanella · Organisms</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main>
-      <canvas id="view" aria-label="3D view of cytochrome c-553"></canvas>
+      <canvas id="view" aria-label="3D view of Shewanella"></canvas>
 
       <div class="lead">
         <header class="panel title">
@@ -22,8 +22,12 @@
               </div>
             </div>
           </div>
-          <h1 id="model-title">Cytochrome c-553</h1>
-          <p class="organism" id="organism"><em>Sporosarcina pasteurii</em></p>
+          <h1 id="model-title">Shewanella</h1>
+          <p class="organism" id="organism"><em>Shewanella oneidensis MR-1</em></p>
+          <p class="view-type" id="view-type">WHOLE CELL</p>
+          <p class="view-fact" id="scale-note">Measuring…</p>
+          <p class="view-fact" id="provenance">Procedural geometry</p>
+          <p class="view-fact" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>
           <details class="more">
             <summary>More info</summary>
             <div id="more-copy"></div>
@@ -52,6 +56,10 @@
           <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
           <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
         </div>
+      </div>
+
+      <div class="part-marks" id="part-marks" hidden>
+        <svg id="part-lines" aria-hidden="true"></svg>
       </div>
 
       <div class="marker" id="marker" hidden>

@@ -1,6 +1,6 @@
 MtrCAB electron conduit structure
-File: 6R2Q.cif
-This is the PDB coordinate file, not a viewer mesh yet.
+Files: 6R2Q.cif
+Viewer mesh: 6R2Q-surface.glb, a molecular surface built from the coordinate file. Coordinates stay in ångströms.
 
 Organism: Shewanella baltica
 Shows: the MtrCAB outer-membrane electron conduit

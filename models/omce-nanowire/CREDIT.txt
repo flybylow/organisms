@@ -1,0 +1,16 @@
+OmcE cytochrome surface
+Files: 7TFS.cif, 7TFS-surface.glb
+
+Organism: Geobacter sulfurreducens
+Shows: the deposited OmcE chain. The file holds one chain, not a long assembled wire.
+
+PDB structure: https://www.rcsb.org/structure/7TFS
+Download: https://files.rcsb.org/download/7TFS.cif
+
+The GLB is a molecular surface built from the coordinate file for this viewer.
+Coordinates stay in ångströms.
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: PDB 7TFS.

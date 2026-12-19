@@ -23,3 +23,23 @@ In these exports, 1 unit = 1 μm. The viewer multiplies by 10,000 so the scene s
 - Cyanobacteria filament: 12 cells, 6 μm wide.
 - Curved rod: about 2.5 μm long and 0.5 μm wide.
 - Sporulating rod: 4.5 μm long, opened on one side so the endospore shows. The Sewing Bacillus file has no spore, so this shape was still needed.
+
+## Chapter shapes
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-chapter-models.py
+```
+
+- Shewanella cell: curved rod about 2.5 μm, one polar tail drawn thicker than a real flagellum.
+- Geobacter cell: rod about 1.6 μm, with thicker hairs standing in for nanowires.
+- Gallionella cell: kidney shape about 1.2 μm long.
+- Sporosarcina cell: rod about 2.6 μm, with tails drawn thicker than real flagella.
+- Calcite: a drawn rhombohedron, about 2 μm on the long side. Not a measured grain.
+
+Protein surfaces are built separately:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-pdb-surfaces.py
+```
+
+Each surface stays in ångströms, beside its `.cif` file. The voxel faces are flipped so the outside points out. If they face inward, the viewer hides the front and you see the far wall, which looks as if the protein is hollow.

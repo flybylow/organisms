@@ -1,0 +1,18 @@
+OmcA cytochrome surface
+Files: 4LMH.cif, 4LMH-surface.glb
+
+Organism: Shewanella oneidensis MR-1
+Shows: one chain of the outer-membrane cytochrome OmcA
+The crystal held four copies. The viewer mesh uses chain A.
+
+PDB structure: https://www.rcsb.org/structure/4LMH
+Download: https://files.rcsb.org/download/4LMH.cif
+Structure authors: Edwards, Baiden, Clarke, and Richardson
+
+The GLB is a molecular surface built from the coordinate file for this viewer.
+Coordinates stay in ångströms.
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: Edwards, Baiden, Clarke, Richardson, PDB 4LMH.

@@ -1,0 +1,687 @@
+{
+  "chapters": [
+    {
+      "id": "shewanella",
+      "title": "Shewanella",
+      "organism": "Shewanella oneidensis MR-1",
+      "cellUm": 2.5,
+      "steps": [
+        {
+          "title": "Shewanella",
+          "organism": "Shewanella oneidensis MR-1",
+          "url": "/models/shewanella-cell/shewanella-cell.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale rose, for a cell rich in cytochromes.",
+          "typicalLongestUm": 2.5,
+          "keepMaterials": true,
+          "marks": [
+            { "title": "MtrCAB", "label": "MtrCAB", "at": [1.55, 0.08, -0.36] },
+            { "title": "OmcA", "label": "OmcA", "at": [2.25, 0.06, 0.34] },
+            { "title": "Flagellar motor", "label": "Motor", "at": [0.42, 0.0, -0.02], "lift": 1 },
+            { "title": "FlaB tail", "label": "FlaB tail", "at": [-1.35, 0.02, 0.08] }
+          ],
+          "notes": [
+            "A drawn whole cell, not a scan. The rod is about 2.5 μm long.",
+            "The labels mark where the next parts sit. Those parts are nanometres wide, too small to see on this cell at true scale.",
+            "The swimming tail is drawn thicker than the real filament, which is about 20 nm wide, so it can be seen beside the cell.",
+            "Colonies of this bacterium look pinkish-red because the cells carry many cytochromes."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A curved rod about 2.5 μm long, with one polar tail."
+          }
+        },
+        {
+          "title": "MtrCAB",
+          "organism": "Shewanella baltica",
+          "url": "/models/mtrcab-conduit/6R2Q-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Close species proxy",
+          "colourNote": "Heme red, for the cytochromes in this conduit.",
+          "color": "#a33d3a",
+          "roughness": 0.48,
+          "notes": [
+            "The MtrCAB conduit, not the whole cell. This structure is from Shewanella baltica, a close relative of MR-1.",
+            "It is the path that carries electrons from inside the cell out to a mineral.",
+            "The mesh is a surface built from the X-ray structure PDB 6R2Q."
+          ],
+          "source": {
+            "links": [["PDB 6R2Q", "https://www.rcsb.org/structure/6R2Q"]],
+            "more": "MtrCAB surface built for this viewer from PDB 6R2Q, Shewanella baltica. Structure by T. A. Clarke and M. J. Edwards. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "OmcA",
+          "organism": "Shewanella oneidensis MR-1",
+          "url": "/models/omca/4LMH-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Heme red, the colour of this cytochrome.",
+          "color": "#a33d3a",
+          "roughness": 0.48,
+          "notes": [
+            "One OmcA cytochrome, not the whole cell. The crystal held several copies; this view uses one.",
+            "OmcA sits on the outside of the cell and can pass electrons to a mineral.",
+            "The mesh is a surface built from the X-ray structure PDB 4LMH."
+          ],
+          "source": {
+            "links": [["PDB 4LMH", "https://www.rcsb.org/structure/4LMH"]],
+            "more": "OmcA surface built for this viewer from PDB 4LMH. Structure by Edwards, Baiden, Clarke, and Richardson. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "FlaB tail",
+          "organism": "Shewanella oneidensis",
+          "url": "/models/flab-filament/9OXK-surface.glb",
+          "units": "angstrom",
+          "subject": "filament",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Pale. This filament has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.55,
+          "notes": [
+            "A segment of the FlaB swimming filament, not the whole cell.",
+            "The real filament is only about 20 nm wide. The whole-cell view draws the tail thicker so it can be seen.",
+            "The mesh is a surface built from the cryo-EM structure PDB 9OXK."
+          ],
+          "source": {
+            "links": [["PDB 9OXK", "https://www.rcsb.org/structure/9OXK"]],
+            "more": "FlaB filament surface built for this viewer from PDB 9OXK. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "Flagellar motor",
+          "organism": "Salmonella enterica",
+          "url": "/models/flagellar-motor-hook/flagellar-motor-hook-surface.glb",
+          "units": "angstrom",
+          "subject": "motor",
+          "viewType": "PART",
+          "provenance": "Close species proxy",
+          "colourNote": "Pale. This motor has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.5,
+          "notes": [
+            "The motor and hook, not the whole cell.",
+            "This structure is from Salmonella. The same kind of rotary motor turns the swimming tail of Shewanella.",
+            "These proteins have no strong colour of their own."
+          ],
+          "source": {
+            "links": [
+              ["NIH 3D", "https://3d.nih.gov/entries/16386"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "Flagellar motor-hook surface, NIH 3D entry 16386, from PDB 7CGO. Structure by Tan, Chang, Wang, Xu, Zhou, Zhang, and Zhu. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "geobacter",
+      "title": "Geobacter",
+      "organism": "Geobacter sulfurreducens",
+      "cellUm": 1.6,
+      "steps": [
+        {
+          "title": "Geobacter",
+          "organism": "Geobacter sulfurreducens",
+          "url": "/models/geobacter-cell/geobacter-cell.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale rose, for a cell rich in cytochromes.",
+          "typicalLongestUm": 1.6,
+          "keepMaterials": true,
+          "marks": [
+            { "title": "OmcS", "label": "OmcS", "at": [0.85, 0.12, -0.55] },
+            { "title": "OmcZ", "label": "OmcZ", "at": [0.95, -0.08, 0.35] },
+            { "title": "OmcE", "label": "OmcE", "at": [-0.55, 0.08, -0.24] },
+            { "title": "Cytochrome c7", "label": "c7, inside", "at": [-0.45, 0.0, 0.08] }
+          ],
+          "notes": [
+            "A drawn whole cell, not a scan. The rod is about 1.6 μm long.",
+            "The labels mark where the next parts sit. The nanowires and the cytochrome are too small to see on this cell at true scale.",
+            "The hairs stand in for nanowires. Real nanowires are a few nanometres wide, so these hairs are drawn thicker.",
+            "Colonies look pinkish-red because the cells carry many cytochromes."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A short rod about 1.6 μm long, with thicker hairs standing in for nanowires."
+          }
+        },
+        {
+          "title": "OmcS",
+          "organism": "Geobacter sulfurreducens",
+          "url": "/models/omcs-nanowire/6EF8-surface.glb",
+          "units": "angstrom",
+          "subject": "filament",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Heme red, the colour of this cytochrome wire.",
+          "color": "#a33d3a",
+          "roughness": 0.48,
+          "notes": [
+            "A segment of the OmcS nanowire, not the whole cell.",
+            "This is one of the cytochrome wires Geobacter uses to reach a mineral.",
+            "The mesh is a surface built from the cryo-EM structure PDB 6EF8."
+          ],
+          "source": {
+            "links": [["PDB 6EF8", "https://www.rcsb.org/structure/6EF8"]],
+            "more": "OmcS nanowire surface built for this viewer from PDB 6EF8. Structure by Wang, Gu, Egelman, and Malvankar. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "OmcZ",
+          "organism": "Geobacter sulfurreducens",
+          "url": "/models/omcz-nanowire/7LQ5-surface.glb",
+          "units": "angstrom",
+          "subject": "filament",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Heme red, the colour of this cytochrome wire.",
+          "color": "#a33d3a",
+          "roughness": 0.48,
+          "notes": [
+            "A segment of the OmcZ nanowire, not the whole cell.",
+            "OmcZ is another cytochrome wire, important where the cells form a conducting film.",
+            "The mesh is a surface built from the cryo-EM structure PDB 7LQ5."
+          ],
+          "source": {
+            "links": [["PDB 7LQ5", "https://www.rcsb.org/structure/7LQ5"]],
+            "more": "OmcZ nanowire surface built for this viewer from PDB 7LQ5. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "OmcE",
+          "organism": "Geobacter sulfurreducens",
+          "url": "/models/omce-nanowire/7TFS-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Heme red, the colour of this cytochrome.",
+          "color": "#a33d3a",
+          "roughness": 0.48,
+          "notes": [
+            "The OmcE cytochrome, not the whole cell.",
+            "The deposited structure is one chain. This view shows that chain, not a long assembled wire.",
+            "The mesh is a surface built from the cryo-EM structure PDB 7TFS."
+          ],
+          "source": {
+            "links": [["PDB 7TFS", "https://www.rcsb.org/structure/7TFS"]],
+            "more": "OmcE surface built for this viewer from PDB 7TFS. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "Cytochrome c7",
+          "organism": "Geobacter sulfurreducens",
+          "url": "/models/cytochrome-c7-ppca/cytochrome-c7-ppca-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Heme red, the colour of this cytochrome.",
+          "color": "#a33d3a",
+          "notes": [
+            "The protein PpcA, also called cytochrome c7, not the whole cell.",
+            "It carries electrons inside the cell. The nanowires outside are a different set of proteins.",
+            "The red is the colour of this heme protein."
+          ],
+          "source": {
+            "links": [
+              ["NIH 3D", "https://3d.nih.gov/entries/20160"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "Cytochrome c7 (PpcA) surface, NIH 3D entry 20160, from PDB 1OS6. Structure by Pokkuluri, Londer, Duke, Long, and Schiffer. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallionella",
+      "title": "Gallionella",
+      "organism": "Gallionella ferruginea",
+      "cellUm": 1.2,
+      "steps": [
+        {
+          "title": "Gallionella",
+          "organism": "Gallionella ferruginea",
+          "url": "/models/gallionella-cell/gallionella-cell.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale. A living cell is nearly colourless.",
+          "typicalLongestUm": 1.2,
+          "keepMaterials": true,
+          "marks": [
+            { "title": "Rust stalk", "label": "Rust stalk", "at": [0.52, 0.0, -0.02], "lift": 1 },
+            { "title": "NFeoB", "label": "NFeoB", "at": [-0.05, 0.08, -0.18] }
+          ],
+          "notes": [
+            "A drawn kidney-shaped cell, not a scan. It is about 1.2 μm long.",
+            "The labels mark where the next parts sit. NFeoB is too small to see on this cell at true scale. The stalk is wider, and the next step shows a longer piece of it.",
+            "The rust-coloured stalk is the next step. The stalk is iron oxide, not the cell.",
+            "The pale colour is closer to a living cell than a display colour."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A kidney-shaped cell about 1.2 μm long."
+          }
+        },
+        {
+          "title": "Rust stalk",
+          "organism": "Gallionella ferruginea",
+          "url": "/models/gallionella-stalk/gallionella-stalk.glb",
+          "units": "micrometre",
+          "subject": "stalk",
+          "viewType": "PART",
+          "provenance": "Procedural geometry",
+          "colourNote": "Rust ochre, the iron oxide of the stalk.",
+          "keepMaterials": true,
+          "notes": [
+            "A generated twisted ribbon, not a scanned stalk. The small cell at one end is kidney-shaped.",
+            "The stalk is 0.4 μm wide. This file is a 40 μm segment. Real stalks can reach about 400 μm.",
+            "The rust colour is the iron oxide of the stalk, not the colour of the cell."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. Shape and size follow published Gallionella stalk measurements: about 0.3–0.5 μm wide, up to about 400 μm long."
+          }
+        },
+        {
+          "title": "NFeoB",
+          "organism": "Gallionella capsiferriformans",
+          "url": "/models/nfeob/3W5I-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Close species proxy",
+          "colourNote": "Pale. This protein has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.55,
+          "notes": [
+            "The iron-uptake protein NFeoB, not the whole cell.",
+            "This structure is from Gallionella capsiferriformans, a close relative of G. ferruginea.",
+            "The mesh is a surface built from the X-ray structure PDB 3W5I, chain A."
+          ],
+          "source": {
+            "links": [["PDB 3W5I", "https://www.rcsb.org/structure/3W5I"]],
+            "more": "NFeoB surface built for this viewer from PDB 3W5I, Gallionella capsiferriformans. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bacillus",
+      "title": "Bacillus",
+      "organism": "Bacillus subtilis",
+      "cellUm": 4,
+      "steps": [
+        {
+          "title": "Bacillus rod",
+          "organism": "Bacillus thuringiensis",
+          "url": "/models/bacillus-thuringiensis/bacillus-thuringiensis-um.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Close species proxy",
+          "colourNote": "File colours. A living cell is closer to colourless.",
+          "typicalLongestUm": 4,
+          "keepMaterials": true,
+          "marks": [
+            { "title": "TasA fibre", "label": "TasA fibre", "at": [0.64, 0.7, 0.62] },
+            { "title": "BslA", "label": "BslA", "at": [0.64, 2.3, -0.62] },
+            { "title": "Sporulating rod", "label": "Spore, later", "at": [0.64, 1.5, 0.0] }
+          ],
+          "notes": [
+            "A rod with flagella, used here for Bacillus subtilis. The model is Bacillus thuringiensis.",
+            "The labels mark the coat, the fibres, and where a spore later forms. TasA and BslA are too small to see on this cell at true scale.",
+            "The cell body is scaled to a typical length of 4 μm. This file does not show an endospore.",
+            "The green body and yellow flagella are the file colours. A living cell is closer to colourless."
+          ],
+          "source": {
+            "links": [
+              ["Sketchfab", "https://sketchfab.com/3d-models/microughs-bacillus-thuringiensis-jljmsc-3f2ee3aac8664735abd8e1dd0d768a3d"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "\"microughs_Bacillus thuringiensis_JL/JM/SC\" (https://skfb.ly/o76qq) by Sewing0228 is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0."
+          }
+        },
+        {
+          "title": "TasA fibre",
+          "organism": "Bacillus subtilis",
+          "url": "/models/tasa-fibre/8AUR-surface.glb",
+          "units": "angstrom",
+          "subject": "filament",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Pale. This fibre has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.55,
+          "notes": [
+            "A segment of the TasA biofilm fibre, not the whole cell.",
+            "TasA is one of the fibres that hold a Bacillus biofilm together.",
+            "The mesh is a surface built from the cryo-EM structure PDB 8AUR."
+          ],
+          "source": {
+            "links": [["PDB 8AUR", "https://www.rcsb.org/structure/8AUR"]],
+            "more": "TasA fibre surface built for this viewer from PDB 8AUR. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "BslA",
+          "organism": "Bacillus subtilis",
+          "url": "/models/bsla/4BHU-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Pale. This protein has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.55,
+          "notes": [
+            "One BslA protein, not the whole cell. The crystal held several copies; this view uses one.",
+            "BslA is the water-repellent coat on the outside of a Bacillus biofilm.",
+            "The mesh is a surface built from the X-ray structure PDB 4BHU."
+          ],
+          "source": {
+            "links": [["PDB 4BHU", "https://www.rcsb.org/structure/4BHU"]],
+            "more": "BslA surface built for this viewer from PDB 4BHU. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "Sporulating rod",
+          "organism": "Bacillus, sporulating",
+          "url": "/models/sporulating-rod/sporulating-rod.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale, close to a living Bacillus cell.",
+          "typicalLongestUm": 4.5,
+          "keepMaterials": true,
+          "notes": [
+            "A generated sporulating rod. The Sewing Bacillus model is a growing cell, and it has no endospore.",
+            "The rod is 4.5 μm long and 0.9 μm wide. The endospore is about 1.4 μm long. One side is opened so the spore can be seen.",
+            "The pale colour is close to a living Bacillus cell. The spore is shown lighter."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A sporulating rod with one endospore, at a typical Bacillus size."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sporosarcina",
+      "title": "Sporosarcina",
+      "organism": "Sporosarcina pasteurii",
+      "cellUm": 2.6,
+      "steps": [
+        {
+          "title": "Sporosarcina",
+          "organism": "Sporosarcina pasteurii",
+          "url": "/models/sporosarcina-cell/sporosarcina-cell.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale cream, close to the colony colour.",
+          "typicalLongestUm": 2.6,
+          "keepMaterials": true,
+          "marks": [
+            { "title": "Urease", "label": "Urease, inside", "at": [1.15, 0.05, -0.32] },
+            { "title": "Cytochrome c-553", "label": "c-553, inside", "at": [1.85, 0.04, 0.3] },
+            { "title": "Calcite", "label": "Calcite, outside", "at": [2.85, 0.12, -0.72], "lift": 1 }
+          ],
+          "notes": [
+            "A drawn whole cell, not a scan. The rod is about 2.6 μm long.",
+            "The labels mark where the next parts sit. Urease and cytochrome c-553 are too small to see on this cell at true scale. The calcite crystal in the next steps is drawn at about 2 μm.",
+            "The tails are drawn thicker than a real flagellum, so they can be seen beside the cell.",
+            "Colonies of this bacterium are creamy white to pale cream."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A rod about 2.6 μm long, with swimming tails."
+          }
+        },
+        {
+          "title": "Urease",
+          "organism": "Sporosarcina pasteurii",
+          "url": "/models/urease/4UBP-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Pale. This enzyme has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.55,
+          "notes": [
+            "The urease enzyme, not the whole cell. Older papers call this organism Bacillus pasteurii.",
+            "Urease splits urea. That reaction is what lets this bacterium make calcite.",
+            "The mesh is a surface built from the X-ray structure PDB 4UBP."
+          ],
+          "source": {
+            "links": [["PDB 4UBP", "https://www.rcsb.org/structure/4UBP"]],
+            "more": "Urease surface built for this viewer from PDB 4UBP. PDB archive data are freely available. Shown here with colour and lighting changed."
+          }
+        },
+        {
+          "title": "Cytochrome c-553",
+          "organism": "Sporosarcina pasteurii",
+          "url": "/models/cytochrome-c-553/cytochrome-c-553-surface.glb",
+          "units": "angstrom",
+          "subject": "protein",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Heme red, the colour of this cytochrome.",
+          "color": "#a33d3a",
+          "notes": [
+            "The protein, not the whole cell. Older papers call this organism Bacillus pasteurii.",
+            "Shows an iron-heme electron-shuttle protein, as a molecular surface.",
+            "The red is the colour of cytochrome in solution. A single molecule is far too small to see.",
+            "Colonies of this bacterium are creamy white to pale cream. This view shows the protein, so the red belongs to the molecule."
+          ],
+          "source": {
+            "links": [
+              ["NIH 3D", "https://3d.nih.gov/entries/10494"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "Cytochrome c-553 surface, NIH 3D entry 10494, from PDB 1C75. Structure by Benini, Ciurli, Rypniewski, and Wilson. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0."
+          }
+        },
+        {
+          "title": "Calcite",
+          "organism": "Sporosarcina pasteurii",
+          "url": "/models/calcite/calcite.glb",
+          "units": "micrometre",
+          "subject": "crystal",
+          "viewType": "PART",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale mineral. Calcite is colourless to white.",
+          "keepMaterials": true,
+          "notes": [
+            "A drawn calcite crystal, not a measured grain.",
+            "The long side is about 2 μm, a size chosen so the crystal can be compared with the cell. Real grains vary.",
+            "The pale colour is the mineral, not a stain."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A rhombohedron standing in for the calcite this bacterium precipitates. The size is a drawing choice, not a measured crystal."
+          }
+        }
+      ]
+    },
+    {
+      "id": "also",
+      "title": "Also",
+      "organism": "Models already in the viewer",
+      "steps": [
+        {
+          "title": "E. coli",
+          "organism": "Escherichia coli",
+          "url": "/models/e-coli-simple/e-coli-simple.glb",
+          "units": "typical",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Artist 3D reconstruction",
+          "colourNote": "Pale. Living cells are nearly colourless.",
+          "typicalLongestUm": 2,
+          "color": "#e4e0d6",
+          "roughness": 0.62,
+          "notes": [
+            "A simple teaching model of the cell, not a measured structure.",
+            "The mesh is scaled to a typical length of 2 μm. Real cells are often about 1–2 μm long.",
+            "Living E. coli cells are nearly colourless. Colonies on ordinary agar look grayish-white to cream."
+          ],
+          "source": {
+            "links": [["NIH 3D", "https://3d.nih.gov/entries/17609"]],
+            "more": "E Coli Simple Model, NIH 3D entry 17609, created by akhasawneh. Licence: Public Domain."
+          }
+        },
+        {
+          "title": "Gram-negative bacilli",
+          "organism": "Rod with polar flagella",
+          "url": "/models/gram-negative-bacilli-rcsi/gram-negative-bacilli-flagella-um.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Artist 3D reconstruction",
+          "colourNote": "File colour is purple. A living rod is nearly colourless.",
+          "typicalLongestUm": 2,
+          "keepMaterials": true,
+          "notes": [
+            "A teaching model of a rod with a flagellum at each end. The file is named Listeria, but the Sketchfab title is a gram-negative rod.",
+            "The cell body is scaled to a typical length of 2 μm. The flagella are longer than the body, as they can be on a real cell.",
+            "The file colour is purple. A living rod is nearly colourless."
+          ],
+          "source": {
+            "links": [
+              ["Sketchfab", "https://sketchfab.com/3d-models/gram-negative-bacilli-flagella-570435829254498995b63db723709877"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "\"Gram-negative bacilli flagella\" (https://skfb.ly/6urtC) by RCSI is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0."
+          }
+        },
+        {
+          "title": "Flagellar filament",
+          "organism": "Salmonella enterica",
+          "url": "/models/flagellar-filament/flagellar-filament-surface.glb",
+          "units": "angstrom",
+          "subject": "filament",
+          "viewType": "PART",
+          "provenance": "Real scientific scan (Cryo-EM / X-ray)",
+          "colourNote": "Pale. This filament has no strong colour of its own.",
+          "color": "#d5cfc3",
+          "roughness": 0.5,
+          "notes": [
+            "A segment of the filament and its cap, not the whole cell.",
+            "From Salmonella. This is the outer part of the swimming tail.",
+            "These proteins have no strong colour of their own. The pale surface is closer to that than a scientific display colour."
+          ],
+          "source": {
+            "links": [
+              ["NIH 3D", "https://3d.nih.gov/entries/23219"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "Flagellar cap-filament surface, NIH 3D entry 23219, from PDB 9GNZ. Structure by Qin, Einenkel, Erhardt, and Bergeron. Shown here in a viewer, with colour and lighting changed. Licence: CC BY 4.0."
+          }
+        },
+        {
+          "title": "Leptothrix sheath",
+          "organism": "Leptothrix ochracea",
+          "url": "/models/leptothrix-sheath/leptothrix-sheath.glb",
+          "units": "micrometre",
+          "subject": "sheath",
+          "viewType": "PART",
+          "provenance": "Procedural geometry",
+          "colourNote": "Rust ochre, the iron oxide on the sheath.",
+          "keepMaterials": true,
+          "notes": [
+            "A generated hollow tube, not a scanned sheath. The open end shows that the tube is empty.",
+            "Outer diameter 1.35 μm, inner diameter 1.08 μm. This file is a 40 μm segment. Real sheaths can reach about 2 mm.",
+            "The rust colour is the iron oxide on the sheath."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. Shape and size follow published Leptothrix sheath measurements: about 1.35 μm outer diameter, length from about 10 μm to 2 mm."
+          }
+        },
+        {
+          "title": "Curved rod",
+          "organism": "Geobacter and Shewanella",
+          "url": "/models/curved-rod/curved-rod.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Pale rose, for cells rich in cytochromes.",
+          "typicalLongestUm": 2.5,
+          "keepMaterials": true,
+          "notes": [
+            "A generated curved rod for Geobacter and Shewanella. It is not a scanned cell.",
+            "The rod is about 2.5 μm long and 0.5 μm wide. Real cells are often about 2–3 μm long.",
+            "The pale rose tint stands in for cells rich in cytochromes. Colonies of these bacteria look pinkish-red."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A slightly curved rod at a typical length of 2.5 μm."
+          }
+        },
+        {
+          "title": "Bacterial cell",
+          "organism": "Illustration, not one species",
+          "url": "/models/bacterial-cell-wen/bacterial-cell-model-um.glb",
+          "units": "micrometre",
+          "subject": "cell",
+          "viewType": "WHOLE CELL",
+          "provenance": "Artist 3D reconstruction",
+          "colourNote": "Illustrator colours, kept so the cutaway stays readable.",
+          "typicalLongestUm": 2,
+          "keepMaterials": true,
+          "notes": [
+            "A cutaway illustration of a rod-shaped cell, with pili and an opened wall. It is not a measured cell of one species.",
+            "The cell body is scaled to a typical length of 2 μm. The pili and the opened end are part of the drawing, not a measured length.",
+            "The colours are the illustrator's colours, kept so the cutaway stays readable. A living rod is nearly colourless."
+          ],
+          "source": {
+            "links": [
+              ["Sketchfab", "https://sketchfab.com/3d-models/bacterial-cell-model-d8d0207a54b443f68c24deb7673d5f55"],
+              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+            ],
+            "more": "\"Bacterial Cell Model\" (https://skfb.ly/oYA6r) by Wen is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0."
+          }
+        },
+        {
+          "title": "Cyanobacteria filament",
+          "organism": "Filament, not one species",
+          "url": "/models/cyanobacteria-filament/cyanobacteria-filament.glb",
+          "units": "micrometre",
+          "subject": "filament",
+          "viewType": "WHOLE CELL",
+          "provenance": "Procedural geometry",
+          "colourNote": "Blue-green, the usual colour of cyanobacteria.",
+          "keepMaterials": true,
+          "notes": [
+            "A generated chain of cells, not a scan of one species. Filament widths vary a lot.",
+            "This filament is 6 μm wide and about 29 μm long. Some Oscillatoria filaments are in that width range.",
+            "The blue-green colour is the usual colour of cyanobacteria."
+          ],
+          "source": {
+            "links": [],
+            "more": "Generated in Blender for this viewer. A short filament at a typical width, not a measured specimen."
+          }
+        }
+      ]
+    }
+  ]
+}

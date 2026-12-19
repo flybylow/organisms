@@ -1,0 +1,16 @@
+BslA biofilm coat protein surface
+Files: 4BHU.cif, 4BHU-surface.glb
+
+Organism: Bacillus subtilis
+Shows: chain A of BslA. The crystal held several copies.
+
+PDB structure: https://www.rcsb.org/structure/4BHU
+Download: https://files.rcsb.org/download/4BHU.cif
+
+The GLB is a molecular surface built from the coordinate file for this viewer.
+Coordinates stay in ångströms.
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: PDB 4BHU.

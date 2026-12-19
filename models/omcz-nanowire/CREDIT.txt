@@ -1,6 +1,6 @@
 OmcZ nanowire structure
-File: 7LQ5.cif
-This is the PDB coordinate file, not a viewer mesh yet.
+Files: 7LQ5.cif
+Viewer mesh: 7LQ5-surface.glb, a molecular surface built from the coordinate file. Coordinates stay in ångströms.
 
 Organism: Geobacter sulfurreducens PCA
 Shows: a segment of the OmcZ cytochrome nanowire

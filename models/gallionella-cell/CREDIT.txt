@@ -1,0 +1,12 @@
+Gallionella whole cell
+File: gallionella-cell.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Organism: Gallionella ferruginea
+Shows: a kidney-shaped cell about 1.2 μm long
+
+Scale: 1 unit = 1 μm. The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

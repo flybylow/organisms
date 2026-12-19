@@ -1,0 +1,13 @@
+Geobacter whole cell
+File: geobacter-cell.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Organism: Geobacter sulfurreducens
+Shows: a short rod about 1.6 μm long, with hairs standing in for nanowires
+Real nanowires are a few nanometres wide. The hairs are drawn thicker so they can be seen.
+
+Scale: 1 unit = 1 μm. The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

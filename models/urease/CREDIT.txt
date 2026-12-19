@@ -1,0 +1,16 @@
+Urease surface
+Files: 4UBP.cif, 4UBP-surface.glb
+
+Organism: Sporosarcina pasteurii. Older papers call it Bacillus pasteurii.
+Shows: the three-part urease enzyme, with every chain in the file
+
+PDB structure: https://www.rcsb.org/structure/4UBP
+Download: https://files.rcsb.org/download/4UBP.cif
+
+The GLB is a molecular surface built from the coordinate file for this viewer.
+Coordinates stay in ångströms.
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: PDB 4UBP.
