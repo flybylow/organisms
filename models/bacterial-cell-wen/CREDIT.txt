@@ -1,0 +1,19 @@
+Bacterial cell model
+File: bacterial-cell-model.glb
+Source file name: bacterial_cell_model.glb
+
+This is an illustration of a rod-shaped bacterial cell, cut open, with pili. It is not a measured cell of one species. The file units are not a real cell size.
+
+Shows: a cutaway rod with pili
+
+Sketchfab: https://sketchfab.com/3d-models/bacterial-cell-model-d8d0207a54b443f68c24deb7673d5f55
+Short link: https://skfb.ly/oYA6r
+Created by: Wen
+
+Licence: Creative Commons Attribution
+https://creativecommons.org/licenses/by/4.0/
+
+Credit:
+"Bacterial Cell Model" (https://skfb.ly/oYA6r) by Wen is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+Scale: the cell body mesh is 132.369 file units long. bacterial-cell-model-um.glb is the centred export. In that file 1 unit = 1 μm, and the cell body is 2 μm long. The pili and the opened end are part of the drawing. The nine parts stay separate, with their own colours.

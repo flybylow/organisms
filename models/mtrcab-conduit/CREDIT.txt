@@ -1,0 +1,15 @@
+MtrCAB electron conduit structure
+File: 6R2Q.cif
+This is the PDB coordinate file, not a viewer mesh yet.
+
+Organism: Shewanella baltica
+Shows: the MtrCAB outer-membrane electron conduit
+
+PDB structure: https://www.rcsb.org/structure/6R2Q
+Download: https://files.rcsb.org/download/6R2Q.cif
+Structure authors: T. A. Clarke, M. J. Edwards
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: Clarke, Edwards, PDB 6R2Q.

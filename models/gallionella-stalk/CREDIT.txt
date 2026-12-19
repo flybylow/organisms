@@ -1,0 +1,14 @@
+Gallionella stalk
+File: gallionella-stalk.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Organism: Gallionella ferruginea
+Shows: a twisted iron-oxide stalk, with a small kidney-shaped cell at one end
+
+Scale: 1 unit = 1 μm. The stalk is 0.4 μm wide. This file is a 40 μm segment. Published stalks are about 0.3–0.5 μm wide and can reach about 400 μm. Later measurements have also found stalks nearer 1 μm wide.
+
+The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

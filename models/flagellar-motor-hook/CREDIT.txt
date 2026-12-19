@@ -1,0 +1,25 @@
+Flagellar motor-hook surface
+File: flagellar-motor-hook-surface.glb
+Source file name: 7cgo-mol-surf-lowres-nocolor-nih3d.glb
+
+This is the low-resolution uncoloured surface of PDB 7CGO. It is the motor and hook, not a whole cell.
+
+Organism: Salmonella enterica subsp. enterica serovar Typhimurium LT2
+Shows: the flagellar motor-hook complex
+
+NIH 3D entry: https://3d.nih.gov/entries/16386
+Download: https://3d.nih.gov/api/submissions/43975/runs/523c431b-1215-42ff-b9f7-dc7284a24c25/output-files/2184815
+PDB structure: https://www.rcsb.org/structure/7CGO
+Structure authors: J. X. Tan, S. H. Chang, X. F. Wang, C. H. Xu, Y. Zhou, X. Zhang, Y. Q. Zhu
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Credit when publishing:
+NIH 3D, entry 16386, flagellar motor-hook complex from Salmonella.
+Structure: Tan, Chang, Wang, Xu, Zhou, Zhang, Zhu, PDB 7CGO.
+Licence: CC BY 4.0.
+Shown in a viewer, with colour and lighting changed.
+
+Scale: the mesh is in ångströms. 1 model unit = 1 Å = 0.1 nm.
+The surface spans about 26.0 × 25.9 × 51.9 nm.

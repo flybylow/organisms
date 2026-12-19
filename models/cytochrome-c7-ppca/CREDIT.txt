@@ -1,0 +1,25 @@
+Cytochrome c7 (PpcA) molecular surface
+File: cytochrome-c7-ppca-surface.glb
+Source file name: 1os6-mol-surf-lowres-nocolor-nih3d.glb
+
+This is the low-resolution uncoloured surface of PDB 1OS6, biological assembly 1. It is the protein, not the whole bacterium.
+
+Organism: Geobacter sulfurreducens
+Shows: cytochrome c7 (PpcA), a three-heme electron-transfer protein
+
+NIH 3D entry: https://3d.nih.gov/entries/20160
+Download: https://3d.nih.gov/api/submissions/43024/runs/9d58de6b-b3af-4e46-99c5-58fd5c35fbb0/output-files/2106757
+PDB structure: https://www.rcsb.org/structure/1OS6
+Structure authors: P. R. Pokkuluri, Y. Y. Londer, N. E. Duke, W. C. Long, M. Schiffer
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Credit when publishing:
+NIH 3D, entry 20160, cytochrome c7 (PpcA) from Geobacter sulfurreducens.
+Structure: Pokkuluri, Londer, Duke, Long, Schiffer, PDB 1OS6.
+Licence: CC BY 4.0.
+Shown in a viewer, with colour and lighting changed.
+
+Scale: the mesh is in ångströms. 1 model unit = 1 Å = 0.1 nm.
+The surface spans about 40.1 × 30.8 × 36.8 Å.

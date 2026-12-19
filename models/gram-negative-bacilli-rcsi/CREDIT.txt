@@ -1,0 +1,19 @@
+Gram-negative bacilli with flagella
+File: gram-negative-bacilli-flagella.glb
+Source file name: gram-negative_bacilli_flagella.glb
+
+This is a teaching model of a rod with a flagellum at each end. The mesh inside the file is named Listeria. The Sketchfab title is a gram-negative rod. The file units are not a real cell size.
+
+Shows: a rod with polar flagella
+
+Sketchfab: https://sketchfab.com/3d-models/gram-negative-bacilli-flagella-570435829254498995b63db723709877
+Short link: https://skfb.ly/6urtC
+Created by: RCSI
+
+Licence: Creative Commons Attribution
+https://creativecommons.org/licenses/by/4.0/
+
+Credit:
+"Gram-negative bacilli flagella" (https://skfb.ly/6urtC) by RCSI is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+Scale: the cell body is about 8.378 file units long. gram-negative-bacilli-flagella-um.glb is the centred export. In that file 1 unit = 1 μm, and the cell body is 2 μm long. The flagella stay longer than the body.

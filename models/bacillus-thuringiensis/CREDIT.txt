@@ -1,0 +1,20 @@
+Bacillus thuringiensis
+File: bacillus-thuringiensis.glb
+Source file name: microughs_bacillus_thuringiensis_jljmsc.glb
+
+This is a rod with flagella. The file does not show an endospore or the crystal protein. The file units are not a real cell size.
+
+Organism: Bacillus thuringiensis
+Shows: a rod with flagella
+
+Sketchfab: https://sketchfab.com/3d-models/microughs-bacillus-thuringiensis-jljmsc-3f2ee3aac8664735abd8e1dd0d768a3d
+Short link: https://skfb.ly/o76qq
+Created by: Sewing0228
+
+Licence: Creative Commons Attribution
+https://creativecommons.org/licenses/by/4.0/
+
+Credit:
+"microughs_Bacillus thuringiensis_JL/JM/SC" (https://skfb.ly/o76qq) by Sewing0228 is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+Scale: the cell body mesh is 115.828 file units long. bacillus-thuringiensis-um.glb is the centred export. In that file 1 unit = 1 μm, and the cell body is 4 μm long. Real cells are often about 3–5 μm long. The flagella are not used for that scale.

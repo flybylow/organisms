@@ -1,0 +1,15 @@
+OmcS nanowire structure
+File: 6EF8.cif
+This is the PDB coordinate file, not a viewer mesh yet.
+
+Organism: Geobacter sulfurreducens PCA
+Shows: a segment of the OmcS cytochrome nanowire
+
+PDB structure: https://www.rcsb.org/structure/6EF8
+Download: https://files.rcsb.org/download/6EF8.cif
+Structure authors: F. Wang, Y. Gu, E. H. Egelman, N. S. Malvankar
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: Wang, Gu, Egelman, Malvankar, PDB 6EF8.

@@ -1,0 +1,13 @@
+Curved rod
+File: curved-rod.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Shows: a slightly curved rod, for Geobacter and Shewanella
+
+Scale: 1 unit = 1 μm. The rod is about 2.5 μm long and 0.5 μm wide. Geobacter sulfurreducens rods are often described as about 2–3 μm by 0.5 μm, straight or slightly curved.
+
+The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

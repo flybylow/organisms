@@ -1,0 +1,15 @@
+OmcZ nanowire structure
+File: 7LQ5.cif
+This is the PDB coordinate file, not a viewer mesh yet.
+
+Organism: Geobacter sulfurreducens PCA
+Shows: a segment of the OmcZ cytochrome nanowire
+
+PDB structure: https://www.rcsb.org/structure/7LQ5
+Download: https://files.rcsb.org/download/7LQ5.cif
+Structure authors: Y. Gu, V. Srikanth, N. S. Malvankar, F. A. Samatey
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: Gu, Srikanth, Malvankar, Samatey, PDB 7LQ5.

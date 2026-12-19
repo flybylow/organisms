@@ -1,0 +1,15 @@
+Sporulating rod
+File: sporulating-rod.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Shows: a Bacillus-like rod with one endospore. One side is opened so the spore can be seen.
+
+Why this file exists: the Sewing0228 Bacillus thuringiensis model is a growing cell with flagella. It does not show an endospore.
+
+Scale: 1 unit = 1 μm. The rod is 4.5 μm long and 0.9 μm wide. The endospore is about 1.4 μm long and 0.76 μm wide. Bacillus subtilis cells are often about 2–6 μm long and just under 1 μm wide. Endospores are often about 1–1.5 μm long.
+
+The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

@@ -1,0 +1,15 @@
+FlaB flagellar filament structure
+File: 9OXK.cif
+This is the PDB coordinate file, not a viewer mesh yet.
+
+Organism: Shewanella oneidensis MR-1
+Shows: a segment of the FlaB flagellar filament
+
+PDB structure: https://www.rcsb.org/structure/9OXK
+Download: https://files.rcsb.org/download/9OXK.cif
+Structure authors: L. Qing, H. C. Fan, Y. Liu, J. F. Miller, Y. Huang, Z. H. Zhou
+
+Licence: PDB archive data are freely available.
+https://www.rcsb.org/pages/usage-policy
+
+Credit: Qing, Fan, Liu, Miller, Huang, Zhou, PDB 9OXK.

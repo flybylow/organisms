@@ -1,0 +1,24 @@
+Cytochrome c-553 molecular surface
+File: cytochrome-c-553-surface.glb
+Source file name: 1c75-mol-surf-lowres-nocolor-nih3d.glb
+
+This is the low-resolution uncoloured surface of PDB 1C75, not the whole bacterium.
+
+Organism: Sporosarcina pasteurii (published under the older name Bacillus pasteurii)
+Shows: cytochrome c-553, an iron-heme electron-shuttle protein
+
+NIH 3D entry: https://3d.nih.gov/entries/10494
+Download: https://3d.nih.gov/api/submissions/34369/runs/114a3f6f-b819-41a9-87d1-81ff5833996c/output-files/1170381
+PDB structure: https://www.rcsb.org/structure/1C75
+Structure authors: S. Benini, S. Ciurli, W. Rypniewski, K. S. Wilson
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Credit when publishing:
+NIH 3D, entry 10494, cytochrome c-553 from Sporosarcina pasteurii.
+Structure: Benini, Ciurli, Rypniewski, Wilson, PDB 1C75.
+Licence: CC BY 4.0.
+
+Scale: the mesh is in ångströms. 1 model unit = 1 Å = 0.1 nm.
+The surface spans about 31.4 × 28.9 × 30.2 Å, roughly 3 nm across.

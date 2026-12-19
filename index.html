@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cytochrome c-553 · Organisms</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="view" aria-label="3D view of cytochrome c-553"></canvas>
+
+      <div class="lead">
+        <header class="panel title">
+          <div class="title-top">
+            <p class="kicker" id="kicker">Organism viewer</p>
+            <div class="switch">
+              <p class="count" id="model-count">1 / 13</p>
+              <div class="switch-buttons">
+                <button type="button" id="prev-model">Prev</button>
+                <button type="button" id="next-model">Next</button>
+              </div>
+            </div>
+          </div>
+          <h1 id="model-title">Cytochrome c-553</h1>
+          <p class="organism" id="organism"><em>Sporosarcina pasteurii</em></p>
+          <details class="more">
+            <summary>More info</summary>
+            <div id="more-copy"></div>
+            <p id="size">Measuring…</p>
+          </details>
+        </header>
+      </div>
+
+      <aside class="panel hair-panel" id="hair-panel" hidden>
+        <p id="hair-unit">1 unit = 1 Å = 0.1 nm.</p>
+        <p id="hair">Comparing with a head hair…</p>
+      </aside>
+
+      <div class="scale" id="scale" hidden>
+        <span class="bar" id="scale-bar"></span>
+        <span id="scale-label">1 nm</span>
+        <button type="button" class="text-link hair-link" id="hair-link" aria-label="Compare width with a hair" title="Compare this size with the width of a hair">
+          <span class="hair-mark" aria-hidden="true"></span>
+          <span id="hair-link-label">Compare width</span>
+        </button>
+      </div>
+
+      <div class="corner">
+        <p class="source" id="source" tabindex="0"></p>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+
+      <div class="marker" id="marker" hidden>
+        <span class="dot"></span>
+        <span id="marker-label">protein</span>
+      </div>
+
+      <div class="hair-label" id="hair-label" hidden>hair diameter</div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

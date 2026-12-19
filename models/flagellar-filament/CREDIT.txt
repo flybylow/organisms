@@ -1,0 +1,25 @@
+Flagellar cap-filament surface
+File: flagellar-filament-surface.glb
+Source file name: 9gnz-mol-surf-lowres-nocolor-nih3d.glb
+
+This is the low-resolution uncoloured surface of PDB 9GNZ. It is a segment of the filament and its cap, not a whole cell.
+
+Organism: Salmonella enterica
+Shows: the flagellar cap-filament complex
+
+NIH 3D entry: https://3d.nih.gov/entries/23219
+Download: https://3d.nih.gov/api/submissions/38240/runs/b9d92d6d-fc46-4032-bd81-08405819b484/output-files/1567310
+PDB structure: https://www.rcsb.org/structure/9GNZ
+Structure authors: K. Qin, R. Einenkel, M. Erhardt, J. R. C. Bergeron
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Credit when publishing:
+NIH 3D, entry 23219, Salmonella cap-filament complex.
+Structure: Qin, Einenkel, Erhardt, Bergeron, PDB 9GNZ.
+Licence: CC BY 4.0.
+Shown in a viewer, with colour and lighting changed.
+
+Scale: the mesh is in ångströms. 1 model unit = 1 Å = 0.1 nm.
+The surface spans about 24.7 × 26.3 × 24.2 nm.

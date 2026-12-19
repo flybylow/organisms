@@ -1,0 +1,21 @@
+E. coli simple model
+File: e-coli-simple.glb
+Source file name: ecoli-nih3d.glb
+
+This is a simple teaching model of an E. coli cell. It is not a measured scientific structure, and the file units are not a real cell size.
+
+Organism: Escherichia coli
+Shows: a simple rod-shaped cell model for demonstration
+
+NIH 3D entry: https://3d.nih.gov/entries/17609
+Download: https://3d.nih.gov/api/submissions/44135/runs/47ff62ca-6613-4865-ad73-946f17da3422/output-files/2150048
+Created by: akhasawneh
+
+Licence: Public Domain
+The NIH 3D page marks this entry as Public Domain.
+
+Credit:
+NIH 3D, entry 17609, E Coli Simple Model, created by akhasawneh.
+Licence: Public Domain.
+
+Scale: the file units are not a real cell size. In the viewer the mesh is scaled so its long side is a typical 2 μm. Real E. coli cells are often about 1–2 μm long.

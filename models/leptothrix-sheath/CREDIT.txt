@@ -1,0 +1,14 @@
+Leptothrix sheath
+File: leptothrix-sheath.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Organism: Leptothrix ochracea
+Shows: a hollow iron-oxide sheath, open at the ends
+
+Scale: 1 unit = 1 μm. Outer diameter 1.35 μm, inner diameter 1.08 μm. This file is a 40 μm segment. Published sheaths are about 1–1.5 μm wide and can range from about 10 μm to 2 mm.
+
+The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

@@ -1,0 +1,13 @@
+Cyanobacteria filament
+File: cyanobacteria-filament.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen, and it is not one named species.
+
+Shows: a short filament of 12 cells
+
+Scale: 1 unit = 1 μm. The filament is 6 μm wide and about 29 μm long. Filamentous cyanobacteria vary widely. Some Oscillatoria filaments are around this width.
+
+The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.
