@@ -12,8 +12,14 @@
 
       <div class="lead">
         <header class="panel title">
-          <div class="title-top">
-            <p class="kicker" id="kicker">Organism viewer</p>
+          <div class="title-head">
+            <div class="chapter-jump">
+              <button type="button" class="chapter-trigger" id="chapter-jump-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="chapter-jump-menu">
+                <span class="chapter-trigger-label" id="chapter-jump-current">Shewanella</span>
+              </button>
+              <ul class="chapter-menu" id="chapter-jump-menu" role="listbox" tabindex="-1" hidden></ul>
+              <span class="chapter-organism" id="chapter-organism"></span>
+            </div>
             <div class="switch">
               <p class="count" id="model-count">1 / 13</p>
               <div class="switch-buttons">
@@ -22,9 +28,12 @@
               </div>
             </div>
           </div>
-          <h1 id="model-title">Shewanella</h1>
-          <p class="organism" id="organism"><em>Shewanella oneidensis MR-1</em></p>
+          <h1 id="model-title" hidden>Shewanella</h1>
+          <p class="organism" id="organism" hidden><em></em></p>
           <p class="view-type" id="view-type">WHOLE CELL</p>
+          <p class="view-hint" id="part-map-hint" hidden>
+            Labels mark where the next parts sit. Molecular parts are not drawn at true scale.
+          </p>
           <p class="view-fact" id="scale-note">Measuring…</p>
           <p class="view-fact" id="provenance">Procedural geometry</p>
           <p class="view-fact" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>

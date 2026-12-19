@@ -28,7 +28,7 @@ const titleEl = document.querySelector("#model-title");
 const organismEl = document.querySelector("#organism");
 const moreCopy = document.querySelector("#more-copy");
 const sourceEl = document.querySelector("#source");
-const kickerEl = document.querySelector("#kicker");
+const chapterOrganismEl = document.querySelector("#chapter-organism");
 const prevModel = document.querySelector("#prev-model");
 const nextModel = document.querySelector("#next-model");
 const viewTypeEl = document.querySelector("#view-type");
@@ -37,12 +37,17 @@ const provenanceEl = document.querySelector("#provenance");
 const colourNoteEl = document.querySelector("#colour-note");
 const partMarksEl = document.querySelector("#part-marks");
 const partLinesEl = document.querySelector("#part-lines");
+const partMapHint = document.querySelector("#part-map-hint");
+const chapterTrigger = document.querySelector("#chapter-jump-trigger");
+const chapterCurrent = document.querySelector("#chapter-jump-current");
+const chapterMenu = document.querySelector("#chapter-jump-menu");
 let partMarks = [];
 
 const CHAPTERS = catalog.chapters;
 const MODELS = CHAPTERS.flatMap((chapter, chapterIndex) =>
   chapter.steps.map((step, stepIndex) => ({
     ...step,
+    chapterId: chapter.id,
     chapterIndex,
     stepIndex,
     chapterTitle: chapter.title,
@@ -50,6 +55,75 @@ const MODELS = CHAPTERS.flatMap((chapter, chapterIndex) =>
     cellUm: chapter.cellUm,
   })),
 );
+
+const CHAPTER_STARTS = CHAPTERS.map((chapter, chapterIndex) =>
+  MODELS.findIndex((model) => model.chapterIndex === chapterIndex && model.stepIndex === 0),
+);
+
+function chapterLabel(chapter) {
+  return chapter.id === "also" ? "Also in the viewer" : chapter.title;
+}
+
+for (const [chapterIndex, chapter] of CHAPTERS.entries()) {
+  const item = document.createElement("li");
+  item.role = "option";
+  item.dataset.modelIndex = String(CHAPTER_STARTS[chapterIndex]);
+  item.textContent = chapterLabel(chapter);
+  item.addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeChapterMenu();
+    const target = Number(item.dataset.modelIndex);
+    if (Number.isFinite(target) && target >= 0) showModel(target);
+  });
+  chapterMenu.append(item);
+}
+
+function closeChapterMenu() {
+  chapterMenu.hidden = true;
+  chapterTrigger.setAttribute("aria-expanded", "false");
+}
+
+function openChapterMenu() {
+  chapterMenu.hidden = false;
+  chapterTrigger.setAttribute("aria-expanded", "true");
+}
+
+chapterTrigger.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (chapterMenu.hidden) openChapterMenu();
+  else closeChapterMenu();
+});
+
+chapterMenu.addEventListener("click", (event) => event.stopPropagation());
+
+document.addEventListener("click", () => closeChapterMenu());
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeChapterMenu();
+});
+
+function updateChapterJump() {
+  const chapter = CHAPTERS[currentModel.chapterIndex];
+  chapterCurrent.textContent = chapterLabel(chapter);
+  for (const item of chapterMenu.children) {
+    const selected = Number(item.dataset.modelIndex) === CHAPTER_STARTS[currentModel.chapterIndex];
+    item.setAttribute("aria-selected", selected ? "true" : "false");
+  }
+}
+
+function updateTitleHeader() {
+  const chapter = CHAPTERS[currentModel.chapterIndex];
+  updateChapterJump();
+  chapterOrganismEl.textContent = chapter.organism;
+  chapterOrganismEl.hidden = chapter.id === "also";
+  chapterOrganismEl.style.fontStyle = chapter.id === "also" ? "normal" : "italic";
+  const redundantTitle =
+    currentModel.viewType === "WHOLE CELL" || currentModel.title === chapter.title;
+  titleEl.hidden = redundantTitle;
+  if (!redundantTitle) titleEl.textContent = currentModel.title;
+  const proxyOrganism = currentModel.organism !== chapter.organism;
+  organismEl.hidden = !proxyOrganism;
+  if (proxyOrganism) organismEl.innerHTML = `<em>${currentModel.organism}</em>`;
+}
 
 let modelIndex = 0;
 let currentModel = MODELS[0];
@@ -493,8 +567,10 @@ function prepare(root) {
   }
   const center = box.getCenter(new THREE.Vector3());
   root.position.sub(center);
-  material.color.set(currentModel.color);
-  material.roughness = currentModel.roughness ?? 0.42;
+  if (currentModel.color) {
+    material.color.set(currentModel.color);
+    material.roughness = currentModel.roughness ?? 0.42;
+  }
   root.traverse((child) => {
     if (child.isMesh) {
       if (!currentModel.keepMaterials) child.material = material;
@@ -654,8 +730,10 @@ function addPartMarks(root) {
     });
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
     const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    dot.setAttribute("r", "3.2");
-    dot.setAttribute("fill", "#e4c48a");
+    dot.setAttribute("r", "4.4");
+    dot.setAttribute("fill", "#e8c992");
+    dot.setAttribute("stroke", "rgba(18, 16, 14, 0.85)");
+    dot.setAttribute("stroke-width", "1.2");
     partLinesEl.append(line, dot);
     partMarksEl.append(button);
     partMarks.push({ anchor, button, line, dot, lift: mark.lift || 0 });
@@ -718,12 +796,17 @@ function updatePartMarks() {
 function showModel(index) {
   modelIndex = (index + MODELS.length) % MODELS.length;
   currentModel = MODELS[modelIndex];
-  titleEl.textContent = currentModel.title;
-  organismEl.innerHTML = `<em>${currentModel.organism}</em>`;
-  kickerEl.textContent = currentModel.chapterTitle;
   modelCount.textContent = `${modelIndex + 1} / ${MODELS.length}`;
+  updateTitleHeader();
   viewTypeEl.textContent = `${currentModel.viewType} · ${currentModel.stepIndex + 1} / ${currentModel.chapterSteps}`;
+  partMapHint.hidden = !(currentModel.viewType === "WHOLE CELL" && currentModel.marks?.length);
   provenanceEl.textContent = currentModel.provenance;
+  const hash = new URLSearchParams();
+  hash.set("chapter", currentModel.chapterId);
+  hash.set("step", String(currentModel.stepIndex));
+  if (location.hash.slice(1) !== hash.toString()) {
+    history.replaceState(null, "", `#${hash.toString()}`);
+  }
   colourNoteEl.textContent = currentModel.colourNote;
   scaleNoteEl.textContent = "Measuring…";
   canvas.setAttribute("aria-label", `3D view of ${currentModel.title}`);
@@ -765,7 +848,24 @@ function showModel(index) {
 const loader = new GLTFLoader();
 prevModel.addEventListener("click", () => showModel(modelIndex - 1));
 nextModel.addEventListener("click", () => showModel(modelIndex + 1));
-showModel(0);
+
+function startFromHash() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const chapterId = params.get("chapter");
+  const step = Number(params.get("step"));
+  const chapterIndex = CHAPTERS.findIndex((chapter) => chapter.id === chapterId);
+  if (chapterIndex < 0) return 0;
+  const start = CHAPTER_STARTS[chapterIndex];
+  const steps = CHAPTERS[chapterIndex].steps.length;
+  const offset = Number.isFinite(step) ? Math.min(Math.max(0, step), steps - 1) : 0;
+  return start + offset;
+}
+
+showModel(startFromHash());
+window.addEventListener("hashchange", () => {
+  const target = startFromHash();
+  if (target !== modelIndex) showModel(target);
+});
 
 window.addEventListener("resize", resize);
 

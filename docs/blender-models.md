@@ -33,6 +33,7 @@ In these exports, 1 unit = 1 μm. The viewer multiplies by 10,000 so the scene s
 - Shewanella cell: curved rod about 2.5 μm, one polar tail drawn thicker than a real flagellum.
 - Geobacter cell: rod about 1.6 μm, with thicker hairs standing in for nanowires.
 - Gallionella cell: kidney shape about 1.2 μm long.
+- Bacillus cell: rod about 4 μm, polar flagella drawn thicker than real filaments. Green and yellow after Sewing0228’s Sketchfab mesh (visual reference only).
 - Sporosarcina cell: rod about 2.6 μm, with tails drawn thicker than real flagella.
 - Calcite: a drawn rhombohedron, about 2 μm on the long side. Not a measured grain.
 

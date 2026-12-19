@@ -276,9 +276,9 @@ def export_surface(points, dest):
     smooth.factor = 0.55
     smooth.iterations = 10
     bpy.ops.object.modifier_apply(modifier=smooth.name)
-    if len(obj.data.polygons) > 70000:
+    if len(obj.data.polygons) > 48000:
         mod = obj.modifiers.new("decimate", "DECIMATE")
-        mod.ratio = 70000 / len(obj.data.polygons)
+        mod.ratio = 48000 / len(obj.data.polygons)
         bpy.ops.object.modifier_apply(modifier=mod.name)
     # Centre the surface. Coordinates stay in ångströms.
     bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")

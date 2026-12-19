@@ -29,7 +29,7 @@ The viewer order is in `src/chapters.json`. Each of the five chapters opens on t
 
 ### Bacillus subtilis
 
-- Whole cell, *Bacillus thuringiensis* rod, Sewing0228, Sketchfab, CC BY 4.0. Close species proxy. Cell body 4 μm. No endospore in the file.
+- Whole cell, generated rod about 4 μm. Drawn for *Bacillus subtilis*; green and yellow after Sewing0228’s CC BY *B. thuringiensis* mesh on Sketchfab (reference only, not the file in the viewer).
 - TasA fibre, PDB 8AUR. Surface mesh.
 - BslA, PDB 4BHU, chain A. Surface mesh.
 - Sporulating rod, generated, 4.5 μm, with one endospore.

@@ -9,3 +9,6 @@
 - [colour-and-scale.md](colour-and-scale.md) — what the viewer colours and scales actually mean.
 - [model-list.md](model-list.md) — which models are in the repo, and which still need a download.
 - [blender-models.md](blender-models.md) — how the micrometre GLBs were centred, scaled, and generated.
+- [wild-cultures-visuals.md](wild-cultures-visuals.md) — capture plan for site/video (20 Dec 2026); edits in `~/dev/videoEdits`.
+- [deploy-inventory.md](deploy-inventory.md) — local paths, GitHub, and Vercel URLs for related projects.
+- [chapter-cells.md](chapter-cells.md) — procedural whole-cell meshes, rebuild command, printing note.

@@ -20,7 +20,7 @@
           "marks": [
             { "title": "MtrCAB", "label": "MtrCAB", "at": [1.55, 0.08, -0.36] },
             { "title": "OmcA", "label": "OmcA", "at": [2.25, 0.06, 0.34] },
-            { "title": "Flagellar motor", "label": "Motor", "at": [0.42, 0.0, -0.02], "lift": 1 },
+            { "title": "Flagellar motor", "label": "Motor, base", "at": [0.42, 0.0, -0.02], "lift": 1 },
             { "title": "FlaB tail", "label": "FlaB tail", "at": [-1.35, 0.02, 0.08] }
           ],
           "notes": [
@@ -274,7 +274,7 @@
           ],
           "source": {
             "links": [],
-            "more": "Generated in Blender for this viewer. A kidney-shaped cell about 1.2 μm long."
+            "more": "Generated in Blender for this viewer. A kidney-shaped cell about 1.2 μm long, with a short stalk segment for the overview."
           }
         },
         {
@@ -328,32 +328,31 @@
       "steps": [
         {
           "title": "Bacillus rod",
-          "organism": "Bacillus thuringiensis",
-          "url": "/models/bacillus-thuringiensis/bacillus-thuringiensis-um.glb",
+          "organism": "Bacillus subtilis",
+          "url": "/models/bacillus-cell/bacillus-cell.glb",
           "units": "micrometre",
           "subject": "cell",
           "viewType": "WHOLE CELL",
-          "provenance": "Close species proxy",
-          "colourNote": "File colours. A living cell is closer to colourless.",
+          "provenance": "Procedural geometry",
+          "colourNote": "Drawn green and yellow after Sewing0228’s Sketchfab mesh. A living cell is closer to colourless.",
           "typicalLongestUm": 4,
           "keepMaterials": true,
           "marks": [
-            { "title": "TasA fibre", "label": "TasA fibre", "at": [0.64, 0.7, 0.62] },
-            { "title": "BslA", "label": "BslA", "at": [0.64, 2.3, -0.62] },
-            { "title": "Sporulating rod", "label": "Spore, later", "at": [0.64, 1.5, 0.0] }
+            { "title": "TasA fibre", "label": "TasA fibre, coat", "at": [-0.3, -0.42, 0.05] },
+            { "title": "BslA", "label": "BslA, coat", "at": [1.55, 0.4, 0.12] },
+            { "title": "Sporulating rod", "label": "Spore, later", "at": [1.1, 0.0, 0.0] }
           ],
           "notes": [
-            "A rod with flagella, used here for Bacillus subtilis. The model is Bacillus thuringiensis.",
+            "A drawn rod for Bacillus subtilis, not a scan. The rod is about 4 μm long.",
             "The labels mark the coat, the fibres, and where a spore later forms. TasA and BslA are too small to see on this cell at true scale.",
-            "The cell body is scaled to a typical length of 4 μm. This file does not show an endospore.",
-            "The green body and yellow flagella are the file colours. A living cell is closer to colourless."
+            "The green body and yellow flagella follow the colours of Sewing0228’s CC BY Bacillus thuringiensis mesh on Sketchfab. That file inspired this shape; it is not in the viewer.",
+            "Flagella are drawn thicker than real filaments, about 20 nm wide."
           ],
           "source": {
             "links": [
-              ["Sketchfab", "https://sketchfab.com/3d-models/microughs-bacillus-thuringiensis-jljmsc-3f2ee3aac8664735abd8e1dd0d768a3d"],
-              ["CC BY", "https://creativecommons.org/licenses/by/4.0/"]
+              ["Sketchfab reference", "https://sketchfab.com/3d-models/microughs-bacillus-thuringiensis-jljmsc-3f2ee3aac8664735abd8e1dd0d768a3d"]
             ],
-            "more": "\"microughs_Bacillus thuringiensis_JL/JM/SC\" (https://skfb.ly/o76qq) by Sewing0228 is licensed under Creative Commons Attribution. Shown here in a viewer, with lighting changed and the cell body scaled. Licence: CC BY 4.0."
+            "more": "Generated in Blender for this viewer. Visual reference: \"microughs_Bacillus thuringiensis_JL/JM/SC\" (https://skfb.ly/o76qq) by Sewing0228, CC BY 4.0. This mesh is procedural geometry, not a download of that file."
           }
         },
         {

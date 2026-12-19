@@ -186,7 +186,29 @@ def build_gallionella():
     cell.data.materials.append(mat)
     close_mesh(cell)
     smooth(cell)
+    rust = material("rust", (0.55, 0.28, 0.12), 0.68)
+    # Short stalk segment on the overview; the next step shows a longer piece at true width.
+    flagellum("stalk", (0.48, 0.0, 0.0), (1, 0.06, 0.08), 2.6, 0.05, rust)
     centre_and_export(ROOT / "models/gallionella-cell/gallionella-cell.glb")
+
+
+def build_bacillus():
+    clear()
+    # Drawn for Bacillus subtilis. Shape and colours echo Sewing0228’s CC BY B. thuringiensis mesh, not a copy.
+    body = material("bacillus-body", (0.42, 0.60, 0.36), 0.52)
+    tail = material("bacillus-tail", (0.74, 0.70, 0.34), 0.5)
+    rod("rod", 4.0, 0.42, 0.02, body)
+    # Real flagella are about 20 nm wide; these are drawn thicker so they read on the cell.
+    for i, z in enumerate((-0.14, -0.05, 0.05, 0.14)):
+        flagellum(
+            f"flagellum-{i + 1}",
+            (-2.0, 0.0, z),
+            (-1, 0.10 * (i - 1.5), z * 0.8),
+            2.4,
+            0.038,
+            tail,
+        )
+    centre_and_export(ROOT / "models/bacillus-cell/bacillus-cell.glb")
 
 
 def build_sporosarcina():
@@ -232,6 +254,7 @@ def main():
     build_shewanella()
     build_geobacter()
     build_gallionella()
+    build_bacillus()
     build_sporosarcina()
     build_calcite()
 

@@ -1,0 +1,16 @@
+Bacillus whole cell
+File: bacillus-cell.glb
+
+Generated in Blender for this viewer. This is not a scanned specimen.
+
+Organism: Bacillus subtilis (chapter); drawn as a close proxy rod
+Shows: a rod about 4 μm long, with polar flagella drawn thicker than real filaments
+
+Visual reference (not this mesh):
+“microughs_Bacillus thuringiensis_JL/JM/SC” by Sewing0228 on Sketchfab, CC BY 4.0
+https://sketchfab.com/3d-models/microughs-bacillus-thuringiensis-jljmsc-3f2ee3aac8664735abd8e1dd0d768a3d
+
+Scale: 1 unit = 1 μm. The model is centred on the origin.
+
+Credit:
+Generated for the Wild Cultures organism viewer.

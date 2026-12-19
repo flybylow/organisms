@@ -11,7 +11,7 @@ The NIH meshes in `models/` are uncoloured grey surfaces. The viewer paints them
 - The flagellar motor and filament are protein assemblies without a strong colour of their own. The viewer shows them pale.
 - Other heme proteins in the chapters use the same heme red: OmcA, MtrCAB, OmcS, OmcZ, and OmcE. Proteins without a strong colour of their own stay pale: FlaB, the Salmonella motor and filament, NFeoB, TasA, BslA, and urease.
 - Gallionella and Leptothrix keep the rust of the iron oxide. The Gallionella cell itself is pale. Cyanobacteria stay blue-green. Calcite is pale.
-- The Bacillus whole-cell model keeps the file colours, and the note says a living cell is closer to colourless.
+- The Bacillus whole-cell model is procedural. It uses green and yellow after Sewing0228’s Sketchfab mesh, and the note says a living cell is closer to colourless.
 
 ## Scale
 
