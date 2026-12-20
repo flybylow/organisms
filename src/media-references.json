@@ -1,0 +1,436 @@
+{
+  "notion": "https://app.notion.com/p/43b9229a2a2381119dcaefcef6958524",
+  "items": [
+    {
+      "id": "shewanella-sem-pnnl",
+      "chapters": ["shewanella"],
+      "steps": [0],
+      "kind": "image",
+      "label": "SEM",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Shewanella_oneidensis.png/330px-Shewanella_oneidensis.png",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/2/22/Shewanella_oneidensis.png",
+      "title": "Shewanella oneidensis MR-1 (SEM)",
+      "microscopy": "Grayscale SEM, rods ~2–3 µm",
+      "comparison": "Smooth rods half-buried in sharp mineral blades and fine filaments — far more embedded than a floating 3D mesh.",
+      "source": {
+        "label": "Wikimedia Commons (PNNL/DOE)",
+        "url": "https://commons.wikimedia.org/wiki/File:Shewanella_oneidensis.png",
+        "license": "Public domain (US government work)"
+      }
+    },
+    {
+      "id": "shewanella-barstow-footage",
+      "chapters": ["shewanella"],
+      "steps": [0],
+      "kind": "embed",
+      "label": "MR-1 film",
+      "thumb": "https://i.ytimg.com/vi/9bsQRCs2_AM/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/9bsQRCs2_AM",
+      "title": "Shewanella oneidensis MR-1 (microscopy)",
+      "microscopy": "Lab footage — Barstow Lab, Cornell",
+      "comparison": "Living cells in culture — motion and clumping not shown in the static 3D rod.",
+      "motionNote": "Microscope or culture video, not a 3D render.",
+      "source": {
+        "label": "Barstow Lab (YouTube)",
+        "url": "https://www.youtube.com/watch?v=9bsQRCs2_AM",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "shewanella-gralnick-eet",
+      "chapters": ["shewanella"],
+      "steps": [1, 2],
+      "kind": "embed",
+      "label": "EET",
+      "thumb": "https://i.ytimg.com/vi/PYYij99Ope8/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/PYYij99Ope8",
+      "title": "Electron shuttling in Shewanella",
+      "microscopy": "Research explainer (Biochemical Society)",
+      "comparison": "How electrons leave the cell to minerals — context for Mtr and Omc proteins.",
+      "motionNote": "Explainer, not live microscopy.",
+      "source": {
+        "label": "Jeffrey Gralnick (YouTube)",
+        "url": "https://www.youtube.com/watch?v=PYYij99Ope8",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "shewanella-nanowire-pnas",
+      "chapters": ["shewanella"],
+      "steps": [1, 2],
+      "openExternal": true,
+      "label": "Cryo-ET",
+      "title": "Shewanella OM extensions & Mtr (cryo-ET)",
+      "source": {
+        "label": "PNAS 2018 — Subramanian et al.",
+        "url": "https://www.pnas.org/doi/full/10.1073/pnas.1718810115",
+        "license": "PNAS — see article & supplements"
+      }
+    },
+    {
+      "id": "shewanella-flagella-tem",
+      "chapters": ["shewanella"],
+      "steps": [3],
+      "kind": "image",
+      "label": "Flagella TEM",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Escherichia_coli_flagella_TEM.png/330px-Escherichia_coli_flagella_TEM.png",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Escherichia_coli_flagella_TEM.png",
+      "title": "Bacterial flagella (TEM)",
+      "microscopy": "Transmission EM, E. coli O157:H7 with flagella",
+      "comparison": "Real filaments on a gram-negative rod — stand-in for FlaB scale and appearance, not Shewanella-specific.",
+      "source": {
+        "label": "CDC PHIL / Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Escherichia_coli_flagella_TEM.png",
+        "license": "Public domain (US government work)"
+      }
+    },
+    {
+      "id": "shewanella-flagellar-motor",
+      "chapters": ["shewanella"],
+      "steps": [4],
+      "kind": "embed",
+      "label": "Motor",
+      "thumb": "https://i.ytimg.com/vi/cwDRZGj2nnY/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/cwDRZGj2nnY",
+      "title": "Bacterial flagellar motor (animation)",
+      "microscopy": "Scientific animation (Stewart Lab)",
+      "comparison": "How the rotary motor sits in the wall and spins the tail — complements this protein view.",
+      "motionNote": "Animation, not live microscopy.",
+      "source": {
+        "label": "Stewart Lab (YouTube)",
+        "url": "https://www.youtube.com/watch?v=cwDRZGj2nnY",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "shewanella-motor-sed",
+      "chapters": ["shewanella"],
+      "steps": [4],
+      "kind": "embed",
+      "label": "Motor (SED)",
+      "thumb": "https://i.ytimg.com/vi/VPSm9gJkPxU/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/VPSm9gJkPxU",
+      "title": "Nature's rotating bacterial motor",
+      "microscopy": "Smarter Every Day 300 — deep dive on the electric flagellar motor",
+      "comparison": "Popular-science walkthrough of the same rotary motor complex.",
+      "motionNote": "Explainer video, not live microscopy.",
+      "source": {
+        "label": "Smarter Every Day (YouTube)",
+        "url": "https://www.youtube.com/watch?v=VPSm9gJkPxU",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "geobacter-light-stain",
+      "chapters": ["geobacter"],
+      "steps": [0],
+      "kind": "image",
+      "label": "Light (stain)",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Geobacter_sulfurreducens.TIF/lossy-page1-330px-Geobacter_sulfurreducens.TIF.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Geobacter_sulfurreducens.TIF",
+      "title": "Geobacter sulfurreducens (light microscopy)",
+      "microscopy": "Stained light microscopy, 10 µm scale bar",
+      "comparison": "Short rods in pairs. Nanowires are invisible at this scale; TEM is needed to see them.",
+      "stainNote": "Pink/magenta hues are from lab stain, not the organism's natural pigment.",
+      "source": {
+        "label": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Geobacter_sulfurreducens.TIF",
+        "license": "CC BY 2.0"
+      }
+    },
+    {
+      "id": "geobacter-nanowire-tem",
+      "chapters": ["geobacter"],
+      "steps": [1, 2, 3],
+      "openExternal": true,
+      "label": "Nanowire TEM",
+      "title": "Geobacter nanowire TEM",
+      "source": {
+        "label": "EurekAlert multimedia",
+        "url": "https://www.eurekalert.org/multimedia/906306",
+        "license": "Press / research image — see source page"
+      }
+    },
+    {
+      "id": "geobacter-yale-nanowires",
+      "chapters": ["geobacter"],
+      "steps": [1, 2, 3],
+      "kind": "embed",
+      "label": "Nanowires",
+      "thumb": "https://i.ytimg.com/vi/8_gEVyt17xw/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/8_gEVyt17xw",
+      "title": "Conductive bacterial nanowires",
+      "microscopy": "Short clip — Yale University",
+      "comparison": "Protein nanowires conducting electrons — matches Omc nanowire parts.",
+      "motionNote": "Explainer clip, not live microscopy.",
+      "source": {
+        "label": "Yale University (YouTube)",
+        "url": "https://www.youtube.com/watch?v=8_gEVyt17xw",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "gallionella-frontiers-sem",
+      "chapters": ["gallionella"],
+      "steps": [0],
+      "openExternal": true,
+      "label": "SEM (paper)",
+      "title": "Gallionella ferruginea stalks (SEM)",
+      "source": {
+        "label": "Frontiers in Microbiology — open article",
+        "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2016.00796/full",
+        "license": "CC BY — figure in article"
+      }
+    },
+    {
+      "id": "gallionella-stalk-jstage",
+      "chapters": ["gallionella"],
+      "steps": [1],
+      "openExternal": true,
+      "label": "Stalk SEM",
+      "title": "G. ferruginea twisted stalks (SEM/TEM)",
+      "source": {
+        "label": "Suzuki et al. 2012 — Microbes Environ. (J-STAGE)",
+        "url": "https://www.jstage.jst.go.jp/article/jsme2/27/3/27_ME11340/_pdf/-char/en",
+        "license": "Open access PDF — see publisher"
+      }
+    },
+    {
+      "id": "bacillus-gram",
+      "chapters": ["bacillus"],
+      "steps": [0],
+      "kind": "image",
+      "label": "Gram stain",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Bacillus_subtilis_2.jpg/330px-Bacillus_subtilis_2.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/5/52/Bacillus_subtilis_2.jpg",
+      "title": "Bacillus subtilis (Gram stain)",
+      "microscopy": "Gram-stained light microscopy, 10 µm bar",
+      "comparison": "Long rods clustering into chains and rafts rather than isolated cells.",
+      "stainNote": "Purple colour is from Gram stain, not natural pigment.",
+      "source": {
+        "label": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Bacillus_subtilis_2.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    {
+      "id": "bacillus-endospore",
+      "chapters": ["bacillus"],
+      "steps": [3],
+      "kind": "image",
+      "label": "Endospore",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Bacillus_subtilis_Spore.jpg/330px-Bacillus_subtilis_Spore.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Bacillus_subtilis_Spore.jpg",
+      "title": "B. subtilis endospores (stain)",
+      "microscopy": "Endospore stain — green spores inside pink rods",
+      "comparison": "Internal spores visible as bright green bodies; our 3D cutaway is schematic, not stained.",
+      "stainNote": "Green and pink are stain colours.",
+      "source": {
+        "label": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Bacillus_subtilis_Spore.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    {
+      "id": "bacillus-tem-cross",
+      "chapters": ["bacillus"],
+      "steps": [3],
+      "kind": "image",
+      "label": "TEM slice",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Bacillus_subtilis.jpg/330px-Bacillus_subtilis.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bacillus_subtilis.jpg",
+      "title": "B. subtilis cross-section (TEM)",
+      "microscopy": "TEM, 200 nm scale bar",
+      "comparison": "Ultrastructure through one rod — spore and coat in 3D are schematic by comparison.",
+      "source": {
+        "label": "Wikimedia Commons (Weizmann Institute)",
+        "url": "https://commons.wikimedia.org/wiki/File:Bacillus_subtilis.jpg",
+        "license": "Public domain"
+      }
+    },
+    {
+      "id": "bacillus-sporulation-tib",
+      "chapters": ["bacillus"],
+      "steps": [3],
+      "openExternal": true,
+      "label": "Sporulation",
+      "title": "Single sporulation event (B. subtilis)",
+      "source": {
+        "label": "TIB AV-Portal — watch on site",
+        "url": "https://av.tib.eu/media/71949",
+        "license": "TIB — see record"
+      }
+    },
+    {
+      "id": "bacillus-sporulation-mpg",
+      "chapters": ["bacillus"],
+      "steps": [3],
+      "openExternal": true,
+      "label": "Spore film",
+      "title": "Spore formation in fast motion",
+      "source": {
+        "label": "Max-Planck-Gesellschaft",
+        "url": "https://www.mpg.de/15972307/spore-formation-in-fast-motion",
+        "license": "MPG — see page"
+      }
+    },
+    {
+      "id": "bacillus-biofilm-timelapse",
+      "chapters": ["bacillus"],
+      "steps": [3],
+      "kind": "embed",
+      "label": "Biofilm",
+      "thumb": "https://i.ytimg.com/vi/em5PvOKEj-E/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/em5PvOKEj-E",
+      "title": "Biofilm development (time-lapse)",
+      "microscopy": "Research time-lapse, living B. subtilis biofilm",
+      "comparison": "Real colony folding and buckling — not shown in the static spore step.",
+      "motionNote": "Microscope time-lapse, not a 3D render.",
+      "source": {
+        "label": "Biofilm Evolution (YouTube)",
+        "url": "https://www.youtube.com/watch?v=em5PvOKEj-E",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "sporosarcina-sem-ghosh",
+      "chapters": ["sporosarcina"],
+      "steps": [0],
+      "kind": "image",
+      "label": "SEM",
+      "thumb": "https://journals.plos.org/plosone/article/figure/image?size=inline&id=10.1371/journal.pone.0210339.g003",
+      "src": "https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0210339.g003",
+      "title": "Sporosarcina pasteurii (SEM)",
+      "microscopy": "Grayscale SEM, 2 µm bar — Ghosh et al. 2019, Fig. 3",
+      "comparison": "Dense heap of smooth rods — panel (a); not a single isolated 3D rod.",
+      "source": {
+        "label": "PLOS ONE — Ghosh et al. 2019",
+        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0210339",
+        "license": "CC BY 4.0"
+      }
+    },
+    {
+      "id": "sporosarcina-calcite-crust",
+      "chapters": ["sporosarcina"],
+      "steps": [3],
+      "kind": "image",
+      "label": "CaCO₃ crust",
+      "thumb": "https://journals.plos.org/plosone/article/figure/image?size=inline&id=10.1371/journal.pone.0210339.g003",
+      "src": "https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0210339.g003",
+      "title": "CaCO₃ on S. pasteurii (SEM)",
+      "microscopy": "Same figure, panels (d) and (e) — nanoscale carbonate on cells",
+      "comparison": "Cells crusted in carbonate spheres — not a single floating rhomb.",
+      "source": {
+        "label": "PLOS ONE — Ghosh et al. 2019",
+        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0210339",
+        "license": "CC BY 4.0"
+      }
+    },
+    {
+      "id": "also-ecoli-timelapse",
+      "chapters": ["also"],
+      "steps": [0],
+      "kind": "embed",
+      "label": "E. coli growth",
+      "thumb": "https://i.ytimg.com/vi/Wvr-ZinLlsM/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/Wvr-ZinLlsM",
+      "title": "E. coli binary fission (time-lapse)",
+      "microscopy": "Real microscope time-lapse",
+      "comparison": "One cell dividing into a full colony — growth not shown in static meshes.",
+      "motionNote": "Microscope footage.",
+      "source": {
+        "label": "UFEntomology (YouTube)",
+        "url": "https://www.youtube.com/watch?v=Wvr-ZinLlsM",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "also-conjugation-lsa",
+      "chapters": ["also"],
+      "steps": [1],
+      "kind": "embed",
+      "label": "Conjugation",
+      "thumb": "https://i.ytimg.com/vi/7Q9Eg1GV6WI/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/7Q9Eg1GV6WI",
+      "title": "Bacterial conjugation (animation)",
+      "microscopy": "HD animation — pilus bridge & plasmid copy",
+      "comparison": "DNA exchange between gram-negative neighbours.",
+      "motionNote": "Animation, not live microscopy.",
+      "source": {
+        "label": "LSA (YouTube)",
+        "url": "https://www.youtube.com/watch?v=7Q9Eg1GV6WI",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "also-flagellar-motor",
+      "chapters": ["also"],
+      "steps": [2],
+      "kind": "embed",
+      "label": "Motor",
+      "thumb": "https://i.ytimg.com/vi/cwDRZGj2nnY/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/cwDRZGj2nnY",
+      "title": "Bacterial flagellar motor (animation)",
+      "microscopy": "Scientific animation (Stewart Lab)",
+      "comparison": "Rotary motor and tail — pairs with the filament structure here.",
+      "motionNote": "Animation, not live microscopy.",
+      "source": {
+        "label": "Stewart Lab (YouTube)",
+        "url": "https://www.youtube.com/watch?v=cwDRZGj2nnY",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "also-motor-sed",
+      "chapters": ["also"],
+      "steps": [2],
+      "kind": "embed",
+      "label": "Motor (SED)",
+      "thumb": "https://i.ytimg.com/vi/VPSm9gJkPxU/mqdefault.jpg",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/VPSm9gJkPxU",
+      "title": "Nature's rotating bacterial motor",
+      "microscopy": "Smarter Every Day 300",
+      "comparison": "Popular-science walkthrough of the flagellar motor.",
+      "motionNote": "Explainer video.",
+      "source": {
+        "label": "Smarter Every Day (YouTube)",
+        "url": "https://www.youtube.com/watch?v=VPSm9gJkPxU",
+        "license": "YouTube — see uploader"
+      }
+    },
+    {
+      "id": "also-leptothrix-light",
+      "chapters": ["also"],
+      "steps": [3],
+      "kind": "image",
+      "label": "Leptothrix",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Leptothrix_lichtmikroskopisch.jpg/330px-Leptothrix_lichtmikroskopisch.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Leptothrix_lichtmikroskopisch.jpg",
+      "title": "Leptothrix ochracea (light microscopy)",
+      "microscopy": "Light microscopy, 5 µm bar, grayscale",
+      "comparison": "Rods as dashes inside hollow rust sheaths — matches this sheath model.",
+      "source": {
+        "label": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Leptothrix_lichtmikroskopisch.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    {
+      "id": "also-cyanobacteria-filament",
+      "chapters": ["also"],
+      "steps": [6],
+      "kind": "image",
+      "label": "Filament LM",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Oscillatoria_filaments.jpg/330px-Oscillatoria_filaments.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Oscillatoria_filaments.jpg",
+      "title": "Oscillatoria filaments (light microscopy)",
+      "microscopy": "Light micrograph of cyanobacterial filaments",
+      "comparison": "Chain of cells in a real filament — width and length vary by species.",
+      "source": {
+        "label": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Oscillatoria_filaments.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  ]
+}

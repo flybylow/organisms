@@ -21,11 +21,11 @@
               <span class="chapter-organism" id="chapter-organism"></span>
             </div>
             <div class="switch">
-              <p class="count" id="model-count">1 / 13</p>
               <div class="switch-buttons">
                 <button type="button" id="prev-model">Prev</button>
                 <button type="button" id="next-model">Next</button>
               </div>
+              <p class="count" id="model-count">1 / 28</p>
             </div>
           </div>
           <h1 id="model-title" hidden>Shewanella</h1>
@@ -37,6 +37,10 @@
           <p class="view-fact" id="scale-note">Measuring…</p>
           <p class="view-fact" id="provenance">Procedural geometry</p>
           <p class="view-fact" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>
+          <section class="media-tray" id="media-tray" hidden aria-label="Real microscope and video references">
+            <p class="media-tray-kicker">Compare</p>
+            <div class="media-tray-scroll" id="media-tray-scroll"></div>
+          </section>
           <details class="more">
             <summary>More info</summary>
             <div id="more-copy"></div>
@@ -77,6 +81,21 @@
       </div>
 
       <div class="hair-label" id="hair-label" hidden>hair diameter</div>
+
+      <div class="media-overlay" id="media-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="media-overlay-title">
+        <button type="button" class="media-overlay-backdrop" id="media-overlay-backdrop" aria-label="Close"></button>
+        <div class="media-overlay-panel">
+          <button type="button" class="media-overlay-close" id="media-overlay-close" aria-label="Close">×</button>
+          <div class="media-overlay-stage" id="media-overlay-stage"></div>
+          <div class="media-overlay-copy">
+            <h2 class="media-overlay-title" id="media-overlay-title"></h2>
+            <p class="media-overlay-meta" id="media-overlay-meta"></p>
+            <p class="media-overlay-comparison" id="media-overlay-comparison"></p>
+            <p class="media-overlay-source" id="media-overlay-source"></p>
+            <a class="media-overlay-open" id="media-overlay-open-source" href="#" target="_blank" rel="noopener noreferrer">Open source page</a>
+          </div>
+        </div>
+      </div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

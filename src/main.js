@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import catalog from "./chapters.json";
+import {
+  initMediaTray,
+  updateMediaTray,
+  closeMediaOverlay,
+  isMediaOverlayOpen,
+  tryOpenRefFromHash,
+} from "./media-tray.js";
 
 const ANGSTROM_PER_NM = 10;
 const ANGSTROM_PER_UM = 10_000;
@@ -97,8 +104,16 @@ chapterTrigger.addEventListener("click", (event) => {
 chapterMenu.addEventListener("click", (event) => event.stopPropagation());
 
 document.addEventListener("click", () => closeChapterMenu());
+initMediaTray();
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeChapterMenu();
+  if (event.key !== "Escape") return;
+  if (isMediaOverlayOpen()) {
+    closeMediaOverlay();
+    event.preventDefault();
+    return;
+  }
+  closeChapterMenu();
 });
 
 function updateChapterJump() {
@@ -798,7 +813,7 @@ function showModel(index) {
   currentModel = MODELS[modelIndex];
   modelCount.textContent = `${modelIndex + 1} / ${MODELS.length}`;
   updateTitleHeader();
-  viewTypeEl.textContent = `${currentModel.viewType} · ${currentModel.stepIndex + 1} / ${currentModel.chapterSteps}`;
+  viewTypeEl.textContent = currentModel.viewType;
   partMapHint.hidden = !(currentModel.viewType === "WHOLE CELL" && currentModel.marks?.length);
   provenanceEl.textContent = currentModel.provenance;
   const hash = new URLSearchParams();
@@ -808,6 +823,8 @@ function showModel(index) {
     history.replaceState(null, "", `#${hash.toString()}`);
   }
   colourNoteEl.textContent = currentModel.colourNote;
+  if (isMediaOverlayOpen()) closeMediaOverlay();
+  updateMediaTray(currentModel.chapterId, currentModel.stepIndex);
   scaleNoteEl.textContent = "Measuring…";
   canvas.setAttribute("aria-label", `3D view of ${currentModel.title}`);
   markerLabel.textContent = currentModel.subject;
@@ -862,9 +879,11 @@ function startFromHash() {
 }
 
 showModel(startFromHash());
+tryOpenRefFromHash();
 window.addEventListener("hashchange", () => {
   const target = startFromHash();
   if (target !== modelIndex) showModel(target);
+  else tryOpenRefFromHash();
 });
 
 window.addEventListener("resize", resize);
