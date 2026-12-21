@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Microscope · Organisms</title>
+    <link rel="stylesheet" href="/src/scope/scope.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="view" aria-label="Simulated microscope view of a dish"></canvas>
+
+      <header class="box lead">
+        <div class="lead-head">
+          <select id="scene-select" aria-label="Scene"></select>
+          <a class="back" href="/" title="Back to the organism viewer">Organisms</a>
+        </div>
+        <p class="subtitle" id="scene-subtitle"></p>
+        <details class="about">
+          <summary>How it works</summary>
+          <p id="scene-about"></p>
+        </details>
+        <div class="stats" id="stats"></div>
+        <div class="legend" id="legend" hidden></div>
+      </header>
+
+      <aside class="box panel" id="panel">
+        <div id="controls"></div>
+      </aside>
+
+      <nav class="box bar">
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="step" title="One step (1/60 s)">Step</button>
+        <button type="button" id="reset">Reset</button>
+        <button type="button" id="toggle-panel">Controls</button>
+        <span class="clock" id="clock">0:00.0</span>
+      </nav>
+
+      <div class="scale">
+        <span class="scale-bar" id="scale-bar"></span>
+        <span id="scale-label">10 µm</span>
+      </div>
+    </main>
+    <script type="module" src="/src/scope/main.js"></script>
+  </body>
+</html>

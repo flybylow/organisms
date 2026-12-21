@@ -36,6 +36,15 @@ function serveModels() {
 
 export default defineConfig({
   plugins: [serveModels()],
+  build: {
+    rollupOptions: {
+      // two pages: the organism viewer (/) and the microscope scenes (/scope/)
+      input: {
+        main: path.resolve("index.html"),
+        scope: path.resolve("scope/index.html"),
+      },
+    },
+  },
   server: {
     port: 5174,
     strictPort: true,
