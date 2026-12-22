@@ -31,8 +31,9 @@ const SLEEP_LEVEL = 0.04;
 const FEED_GAP = 1.2; // µm from a grain surface that counts as touching
 const FEED_CHARGE = 0.6; // extra energy per second while touching iron
 const FLICK_SHOW = 0.25; // s, how long a flick stays highlighted
-const MAX_AGE_MEAN = 48; // s, time a rod can live before it dies of age
+export const MAX_AGE_MEAN = 48; // s, time a rod can live before it dies of age
 const MAX_AGE_SPREAD = 14;
+export const LIFE_DAYS = 20; // typical Shewanella span in wet clay (days to weeks)
 
 export class Cells {
   constructor(count, dishRadius, rng) {

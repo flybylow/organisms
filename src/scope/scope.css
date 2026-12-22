@@ -272,10 +272,21 @@ main {
   color: var(--ink);
 }
 
+.scope-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .scope-card-grid {
   display: grid;
-  grid-template-columns: 3.2ch 3.2ch 8.2ch 3.2ch;
+  grid-template-columns: 3.2ch 3.2ch 3.2ch 4.2ch;
   gap: 0 16px;
+}
+
+.scope-card-grid--iron {
+  grid-template-columns: 3.2ch;
 }
 
 .scope-card-grid div {
@@ -383,9 +394,9 @@ html.install .scale {
 
 html.install .scope-hud {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
   position: absolute;
   left: calc(var(--dish) / 2);
   top: max(10px, calc((100dvh - var(--dish)) / 2 + 14px));
@@ -579,8 +590,9 @@ html.install .kiosk-admin[hidden] {
   letter-spacing: 0.04em;
 }
 
-.kiosk-fs {
+.kiosk button.kiosk-fs {
   flex: 0 0 auto;
+  align-self: stretch;
   min-height: 40px;
   margin-top: 6px;
   font-size: 13px;

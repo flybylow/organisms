@@ -10,7 +10,7 @@ Open it with `npm run dev` → http://localhost:5174/scope/ (or `/scope/#scene=c
 Petri-table first build: a Galaxy Note in landscape under a circular hood, colony running on `/scope/`.
 
 - URL: `/scope/?install=1` (also honours `#install=1`). Desktop `/scope/` is unchanged without the flag.
-- Layout: perfect circle on the **left**, diameter = the short side of the **visible** viewport (the physical ~60–70 mm hole sits over this). Wood-dark mask around it. On-screen controls in a **right strip**: one-line **Zoom** and **Time** sliders, then the colour legend and a **Full screen** control. Scene title and a compact stats widget sit at the **top** of the dish; the scale stays at the bottom with a small phase label beside it. Pause, reset, look, and seed sit in a hidden **admin** sheet (bottom-right tap, **Table** to give the floor back). Install look defaults to **Wild Cultures**, cells coloured by state.
+- Layout: perfect circle on the **left**, diameter = the short side of the **visible** viewport (the physical ~60–70 mm hole sits over this). Wood-dark mask around it. On-screen controls in a **right strip**: one-line **Zoom** and **Time** sliders, then the colour legend and a **Full screen** control. **Shewanella colony** sits over a stats card (total = run + still, then age in days); **Resources** is a second card for iron. The scale stays at the bottom with a small phase label beside it. Pause, reset, look, and seed sit in a hidden **admin** sheet (bottom-right tap, **Table** to give the floor back). Install look defaults to **Wild Cultures**, cells coloured by state.
 - Auto-runs. Uses the Screen Wake Lock API when the browser allows it. **Full screen** hides the browser toolbar and bottom bar (Chrome / Android). The dish is sized to the visual viewport so Zoom is not under the menu icon. Add to Home screen for a standalone app with no chrome.
 - No Organisms link, How it works, or scene menu. Clay / ESP32 controls are v2 — not in this page.
 
@@ -20,7 +20,7 @@ On the Note, open https://wildcultures.vercel.app/scope/?install=1 in Chrome, ta
 
 ## Colony cycle (`?install=1` only)
 
-Same dish. The story is the four phases from [Life cycle in a clay vessel](https://app.notion.com/p/43b9229a2a2381fc9cb0fd1015aa8a48). A colony starts as a small mud cluster stuck to a grain, not a full lawn. **Time** is the clock (up to 16×). Each rod has an age and a maximum age (~48 s); the strip shows average age and age left. Sleep and the empty hole follow wall-clock time (`src/scope/scenes/colony/cycle.js`):
+Same dish. The story is the four phases from [Life cycle in a clay vessel](https://app.notion.com/p/43b9229a2a2381fc9cb0fd1015aa8a48). A colony starts as a small mud cluster stuck to a grain, not a full lawn. **Time** is the clock (up to 16×). Colony age is shown in days (Shewanella in wet clay: about 20 days, days to weeks in Notion). Sleep and the empty hole follow wall-clock time (`src/scope/scenes/colony/cycle.js`):
 
 1. **Lag** — a few still cells on one grain, waking.
 2. **Boom** — they divide (capped at the dish count) and swim; food is plentiful.

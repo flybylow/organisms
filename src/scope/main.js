@@ -51,10 +51,10 @@ const kioskTime = document.querySelector("#kiosk-time");
 const kioskTimeRead = document.querySelector("#kiosk-time-read");
 const kioskLegend = document.querySelector("#kiosk-legend");
 const scopeTitle = document.querySelector("#scope-title");
+const statTotal = document.querySelector("#stat-total");
 const statRun = document.querySelector("#stat-run");
 const statStill = document.querySelector("#stat-still");
 const statAge = document.querySelector("#stat-age");
-const statLeft = document.querySelector("#stat-left");
 const statIron = document.querySelector("#stat-iron");
 const kioskSeed = document.querySelector("#kiosk-seed");
 const kioskSeedRead = document.querySelector("#kiosk-seed-read");
@@ -201,10 +201,12 @@ function fillScopeCard(rows) {
     return Number.isFinite(x) ? x : 0;
   };
   const fig = (v, w) => String(Math.round(v)).padStart(w, "\u2007");
-  statRun.textContent = fig(s.Running ?? 0, 3);
-  statStill.textContent = fig(s.Still ?? 0, 3);
+  const run = n(s.Running) + n(s.Reversing);
+  const still = n(s.Still);
+  statTotal.textContent = fig(n(s.Live) || run + still, 3);
+  statRun.textContent = fig(run, 3);
+  statStill.textContent = fig(still, 3);
   statAge.textContent = n(s["Avg age"]).toFixed(1);
-  statLeft.textContent = fig(n(s["Age left"]), 2);
   statIron.textContent = fig(n(s["Iron left"]), 3);
 }
 

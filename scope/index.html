@@ -97,16 +97,23 @@
         </span>
       </div>
       <aside class="scope-hud" id="scope-hud">
-        <p class="scope-title" id="scope-title"></p>
-        <div class="scope-card" id="scope-card" aria-label="Colony">
-          <div class="scope-card-grid">
-            <div><b id="stat-run">  0</b><span>run</span></div>
-            <div><b id="stat-still">  0</b><span>still</span></div>
-            <div>
-              <b><span id="stat-age">0.0</span><i> / <span id="stat-left"> 0</span></i></b>
-              <span>age</span>
+        <div class="scope-stack">
+          <p class="scope-title" id="scope-title"></p>
+          <div class="scope-card" id="scope-card" aria-label="Colony">
+            <div class="scope-card-grid">
+              <div><b id="stat-total">  0</b><span>total</span></div>
+              <div><b id="stat-run">  0</b><span>run</span></div>
+              <div><b id="stat-still">  0</b><span>still</span></div>
+              <div><b id="stat-age">0.0</b><span>days</span></div>
             </div>
-            <div><b id="stat-iron">100</b><span>iron</span></div>
+          </div>
+        </div>
+        <div class="scope-stack">
+          <p class="scope-title">Resources</p>
+          <div class="scope-card" id="scope-iron" aria-label="Resources">
+            <div class="scope-card-grid scope-card-grid--iron">
+              <div><b id="stat-iron">100</b><span>iron</span></div>
+            </div>
           </div>
         </div>
       </aside>

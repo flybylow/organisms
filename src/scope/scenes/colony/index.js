@@ -7,7 +7,7 @@ import { Dish } from "../../dish.js";
 import { STATE_COLOURS } from "../../looks.js";
 import { PARAMS } from "./params.js";
 import { Iron } from "./iron.js";
-import { Cells, FORWARD, REVERSE, HALF_LENGTH, ROD_RADIUS } from "./cells.js";
+import { Cells, FORWARD, REVERSE, HALF_LENGTH, ROD_RADIUS, MAX_AGE_MEAN, LIFE_DAYS } from "./cells.js";
 import { createStory } from "./cycle.js";
 
 const DISH_RADIUS = 100; // µm
@@ -131,10 +131,13 @@ function create({ stage, params, rng, look, story: tellStory = false }) {
     else cells.seedAt(0, 0, 10, k);
   }
 
+  let lifeT = 0;
+
   function doRestock() {
     iron.scatter(params.grains, DISH_RADIUS, rng);
     flavin.clear();
     flavin.upload(FLAVIN_FULL);
+    lifeT = 0;
     if (tellStory) seedInoculum();
     else for (let i = 0; i < cells.n; i++) cells.energy[i] = rng.next() * 0.12;
     repaintHalo();
@@ -147,6 +150,7 @@ function create({ stage, params, rng, look, story: tellStory = false }) {
     story?.step(dt);
     // Sleep and the hole sit on wall-clock time; don't let 16× blow the still rods around.
     const tick = story?.ending() ? dt / Math.max(params.timeScale, 1) : dt;
+    if (!story?.ending()) lifeT += tick;
     cells.step(tick, params, iron, flavin);
     // cells that are breathing on iron make more flavin; a still, starved cell makes almost none
     const release = params.flavinMake * FLAVIN_RATE * tick;
@@ -241,7 +245,7 @@ function create({ stage, params, rng, look, story: tellStory = false }) {
     },
     stats() {
       const c = cells.counts();
-      const a = cells.ages();
+      const days = (lifeT / MAX_AGE_MEAN) * LIFE_DAYS;
       return [
         ["Live", c.live],
         ["Still", c.still],
@@ -249,8 +253,7 @@ function create({ stage, params, rng, look, story: tellStory = false }) {
         ["Reversing", c.reverse],
         ["At iron", c.feeding],
         ["Iron left", `${Math.round(iron.remaining() * 100)}%`],
-        ["Avg age", `${a.avg.toFixed(1)} s`],
-        ["Age left", `${a.left.toFixed(1)} s`],
+        ["Avg age", `${days.toFixed(1)} d`],
       ];
     },
     legend() {
