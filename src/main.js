@@ -8,6 +8,7 @@ import {
   isMediaOverlayOpen,
   tryOpenRefFromHash,
 } from "./media-tray.js";
+import { fillPartShot } from "./part-thumbs.js";
 
 const ANGSTROM_PER_NM = 10;
 const ANGSTROM_PER_UM = 10_000;
@@ -16,7 +17,6 @@ const HAIR_DIAMETER_UM = 70;
 const HAIR_DIAMETER_A = HAIR_DIAMETER_UM * ANGSTROM_PER_UM;
 
 const canvas = document.querySelector("#view");
-const sizeEl = document.querySelector("#size");
 const hairEl = document.querySelector("#hair");
 const hairUnitEl = document.querySelector("#hair-unit");
 const hairPanel = document.querySelector("#hair-panel");
@@ -34,20 +34,23 @@ const zoomOut = document.querySelector("#zoom-out");
 const titleEl = document.querySelector("#model-title");
 const organismEl = document.querySelector("#organism");
 const moreCopy = document.querySelector("#more-copy");
-const sourceEl = document.querySelector("#source");
+const moreName = document.querySelector("#more-name");
+const moreColour = document.querySelector("#more-colour");
+const moreSource = document.querySelector("#more-source");
 const chapterOrganismEl = document.querySelector("#chapter-organism");
 const prevModel = document.querySelector("#prev-model");
 const nextModel = document.querySelector("#next-model");
-const viewTypeEl = document.querySelector("#view-type");
 const scaleNoteEl = document.querySelector("#scale-note");
-const provenanceEl = document.querySelector("#provenance");
+const factSizeEl = document.querySelector("#fact-size");
 const colourNoteEl = document.querySelector("#colour-note");
+const colourSwatch = document.querySelector("#colour-swatch");
 const partMarksEl = document.querySelector("#part-marks");
 const partLinesEl = document.querySelector("#part-lines");
-const partMapHint = document.querySelector("#part-map-hint");
 const chapterTrigger = document.querySelector("#chapter-jump-trigger");
 const chapterCurrent = document.querySelector("#chapter-jump-current");
 const chapterMenu = document.querySelector("#chapter-jump-menu");
+const partsEl = document.querySelector("#parts");
+const partsCardsEl = document.querySelector("#parts-cards");
 let partMarks = [];
 
 const CHAPTERS = catalog.chapters;
@@ -67,8 +70,26 @@ const CHAPTER_STARTS = CHAPTERS.map((chapter, chapterIndex) =>
   MODELS.findIndex((model) => model.chapterIndex === chapterIndex && model.stepIndex === 0),
 );
 
+const ORGANISMS = CHAPTERS.filter((chapter) => chapter.id !== "also");
+
 function chapterLabel(chapter) {
   return chapter.id === "also" ? "Also in the viewer" : chapter.title;
+}
+
+function organismIndexOf(model) {
+  return ORGANISMS.findIndex((chapter) => chapter.id === model.chapterId);
+}
+
+function partsOf(model) {
+  return MODELS.filter((entry) => entry.chapterIndex === model.chapterIndex && entry.stepIndex > 0);
+}
+
+function showOrganism(delta) {
+  const here = organismIndexOf(currentModel);
+  const from = here < 0 ? 0 : here;
+  const next = ORGANISMS[(from + delta + ORGANISMS.length) % ORGANISMS.length];
+  const start = CHAPTER_STARTS[CHAPTERS.indexOf(next)];
+  if (start >= 0) showModel(start);
 }
 
 for (const [chapterIndex, chapter] of CHAPTERS.entries()) {
@@ -104,17 +125,6 @@ chapterTrigger.addEventListener("click", (event) => {
 chapterMenu.addEventListener("click", (event) => event.stopPropagation());
 
 document.addEventListener("click", () => closeChapterMenu());
-initMediaTray();
-
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  if (isMediaOverlayOpen()) {
-    closeMediaOverlay();
-    event.preventDefault();
-    return;
-  }
-  closeChapterMenu();
-});
 
 function updateChapterJump() {
   const chapter = CHAPTERS[currentModel.chapterIndex];
@@ -125,9 +135,52 @@ function updateChapterJump() {
   }
 }
 
+function updatePartsNav() {
+  const parts = partsOf(currentModel);
+  partsEl.hidden = parts.length === 0;
+  if (!parts.length) {
+    partsCardsEl.replaceChildren();
+    return;
+  }
+  partsCardsEl.replaceChildren();
+  for (const part of parts) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "part-card";
+    card.setAttribute("aria-current", part.stepIndex === currentModel.stepIndex ? "true" : "false");
+    const shot = document.createElement("span");
+    shot.className = "part-card-shot";
+    shot.style.setProperty("--part-tone", part.color || "rgba(228, 196, 138, 0.45)");
+    fillPartShot(shot, part);
+    const label = document.createElement("span");
+    label.className = "part-card-label";
+    label.textContent = part.title;
+    card.append(shot, label);
+    card.addEventListener("click", () => showModel(MODELS.indexOf(part)));
+    partsCardsEl.append(card);
+  }
+}
+
+initMediaTray();
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!chapterMenu.hidden) {
+    closeChapterMenu();
+    event.preventDefault();
+    return;
+  }
+  if (isMediaOverlayOpen()) {
+    closeMediaOverlay();
+    event.preventDefault();
+  }
+});
+
 function updateTitleHeader() {
   const chapter = CHAPTERS[currentModel.chapterIndex];
   updateChapterJump();
+  const org = organismIndexOf(currentModel);
+  modelCount.textContent = org < 0 ? "" : `${org + 1} / ${ORGANISMS.length}`;
   chapterOrganismEl.textContent = chapter.organism;
   chapterOrganismEl.hidden = chapter.id === "also";
   chapterOrganismEl.style.fontStyle = chapter.id === "also" ? "normal" : "italic";
@@ -138,6 +191,8 @@ function updateTitleHeader() {
   const proxyOrganism = currentModel.organism !== chapter.organism;
   organismEl.hidden = !proxyOrganism;
   if (proxyOrganism) organismEl.innerHTML = `<em>${currentModel.organism}</em>`;
+  closeChapterMenu();
+  updatePartsNav();
 }
 
 let modelIndex = 0;
@@ -363,7 +418,7 @@ function setView(mode) {
   hairRing.visible = hair;
   hairGuides.visible = hair;
   hairPanel.hidden = !hair;
-  hairLinkLabel.textContent = hair ? "Back" : "Compare width";
+  hairLinkLabel.textContent = hair ? "Back" : "Hair";
   hairLink.setAttribute("aria-label", hair ? "Back to the object" : "Compare width with a hair");
   hairLink.title = hair ? "Back to the object" : "Compare this size with the width of a hair";
   if (!hair) hairLabel.hidden = true;
@@ -598,8 +653,10 @@ function prepare(root) {
   modelLongestA = currentModel.typicalLongestUm
     ? currentModel.typicalLongestUm * ANGSTROM_PER_UM
     : Math.max(size.x, size.y, size.z);
-  sizeEl.textContent = formatSize(size);
-  scaleNoteEl.textContent = formatScaleNote(size);
+  const note = formatScaleNote(size);
+  scaleNoteEl.textContent = note;
+  scaleNoteEl.title = formatSize(size);
+  factSizeEl.textContent = note;
   hairEl.textContent = formatHair(modelLongestA);
   return size;
 }
@@ -808,24 +865,50 @@ function updatePartMarks() {
   }
 }
 
+function toneOf(model) {
+  if (model.color) return model.color;
+  const note = model.colourNote || "";
+  if (/heme|red|cytochrome|rose|pink/i.test(note)) return "#c47a6a";
+  if (/rust|iron/i.test(note)) return "#c0582c";
+  if (/green|yellow/i.test(note)) return "#8aa05a";
+  if (/blue/i.test(note)) return "#6a8aa0";
+  if (/colourless|pale|cream|white/i.test(note)) return "#e4e0d6";
+  return "#e4c48a";
+}
+
+function fillMoreInfo() {
+  const colour = currentModel.colourNote || "";
+  colourNoteEl.textContent = colour;
+  colourNoteEl.hidden = !colour;
+  colourSwatch.style.setProperty("--fact-tone", toneOf(currentModel));
+  moreName.innerHTML = currentModel.organism
+    ? `<em>${currentModel.organism}</em>`
+    : currentModel.title;
+  moreColour.textContent = colour || currentModel.provenance;
+  const sourceLinks = currentModel.source.links
+    .map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+    .join(" · ");
+  const credit = sourceLinks || "Made for this viewer";
+  const extra = currentModel.source.more ? `<p>${currentModel.source.more}</p>` : "";
+  moreSource.innerHTML = `${credit}${extra}`;
+  moreCopy.innerHTML = currentModel.notes.map((note) => `<p>${note}</p>`).join("");
+}
+
 function showModel(index) {
   modelIndex = (index + MODELS.length) % MODELS.length;
   currentModel = MODELS[modelIndex];
-  modelCount.textContent = `${modelIndex + 1} / ${MODELS.length}`;
   updateTitleHeader();
-  viewTypeEl.textContent = currentModel.viewType;
-  partMapHint.hidden = !(currentModel.viewType === "WHOLE CELL" && currentModel.marks?.length);
-  provenanceEl.textContent = currentModel.provenance;
   const hash = new URLSearchParams();
   hash.set("chapter", currentModel.chapterId);
   hash.set("step", String(currentModel.stepIndex));
   if (location.hash.slice(1) !== hash.toString()) {
     history.replaceState(null, "", `#${hash.toString()}`);
   }
-  colourNoteEl.textContent = currentModel.colourNote;
+  fillMoreInfo();
   if (isMediaOverlayOpen()) closeMediaOverlay();
   updateMediaTray(currentModel.chapterId, currentModel.stepIndex);
   scaleNoteEl.textContent = "Measuring…";
+  factSizeEl.textContent = "Measuring…";
   canvas.setAttribute("aria-label", `3D view of ${currentModel.title}`);
   markerLabel.textContent = currentModel.subject;
   hairUnitEl.textContent = currentModel.units === "angstrom"
@@ -834,12 +917,6 @@ function showModel(index) {
       ? "1 unit in the file = 1 μm."
       : `Shown at a typical length of ${currentModel.typicalLongestUm} μm.`;
   document.title = `${currentModel.title} · Organisms`;
-  moreCopy.innerHTML = currentModel.notes.map((note) => `<p>${note}</p>`).join("");
-  const sourceLinks = currentModel.source.links
-    .map(([label, href]) => `<a href="${href}">${label}</a>`)
-    .join(" · ");
-  sourceEl.innerHTML = `${sourceLinks || "Made for this viewer"}<span class="source-more">${currentModel.source.more}</span>`;
-  sizeEl.textContent = "Measuring…";
   hairLink.hidden = false;
 
   while (protein.children.length) protein.remove(protein.children[0]);
@@ -856,15 +933,16 @@ function showModel(index) {
     },
     undefined,
     (error) => {
-      sizeEl.textContent = "The model failed to load.";
+      scaleNoteEl.textContent = "The model failed to load.";
+      factSizeEl.textContent = "The model failed to load.";
       console.error(error);
     },
   );
 }
 
 const loader = new GLTFLoader();
-prevModel.addEventListener("click", () => showModel(modelIndex - 1));
-nextModel.addEventListener("click", () => showModel(modelIndex + 1));
+prevModel.addEventListener("click", () => showOrganism(-1));
+nextModel.addEventListener("click", () => showOrganism(1));
 
 function startFromHash() {
   const params = new URLSearchParams(location.hash.slice(1));

@@ -19,34 +19,61 @@
               </button>
               <ul class="chapter-menu" id="chapter-jump-menu" role="listbox" tabindex="-1" hidden></ul>
               <span class="chapter-organism" id="chapter-organism"></span>
+              <p class="count" id="model-count">1 / 5</p>
             </div>
-            <div class="switch">
+            <div class="switch" role="group" aria-label="Organism">
               <div class="switch-buttons">
-                <button type="button" id="prev-model">Prev</button>
-                <button type="button" id="next-model">Next</button>
+                <button type="button" class="arrow" id="prev-model" aria-label="Previous organism">←</button>
+                <button type="button" class="arrow" id="next-model" aria-label="Next organism">→</button>
               </div>
-              <p class="count" id="model-count">1 / 28</p>
             </div>
           </div>
           <h1 id="model-title" hidden>Shewanella</h1>
           <p class="organism" id="organism" hidden><em></em></p>
-          <p class="view-type" id="view-type">WHOLE CELL</p>
-          <p class="view-hint" id="part-map-hint" hidden>
-            Labels mark where the next parts sit. Molecular parts are not drawn at true scale.
-          </p>
-          <p class="view-fact" id="scale-note">Measuring…</p>
-          <p class="view-fact" id="provenance">Procedural geometry</p>
-          <p class="view-fact" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>
-          <section class="media-tray" id="media-tray" hidden aria-label="Real microscope and video references">
-            <p class="media-tray-kicker">Compare</p>
-            <div class="media-tray-scroll" id="media-tray-scroll"></div>
+          <section class="parts" id="parts" hidden>
+            <p class="kicker">Parts</p>
+            <div class="parts-cards" id="parts-cards"></div>
           </section>
+          <div class="fact" id="fact-widget">
+            <span class="fact-swatch" id="colour-swatch" aria-hidden="true"></span>
+            <div class="fact-body">
+              <p class="fact-colour" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>
+              <p class="fact-meta">
+                <span id="fact-size">—</span>
+                <button type="button" class="text-link hair-link" id="hair-link" aria-label="Compare width with a hair" title="Compare this size with the width of a hair">
+                  <span class="hair-mark" aria-hidden="true"></span>
+                  <span id="hair-link-label">Hair</span>
+                </button>
+              </p>
+            </div>
+          </div>
           <details class="more">
             <summary>More info</summary>
+            <dl class="more-grid">
+              <div>
+                <dt>Name</dt>
+                <dd id="more-name"></dd>
+              </div>
+              <div>
+                <dt>Colour</dt>
+                <dd id="more-colour"></dd>
+              </div>
+              <div>
+                <dt>Source</dt>
+                <dd id="more-source"></dd>
+              </div>
+              <div>
+                <dt>Size</dt>
+                <dd id="scale-note">—</dd>
+              </div>
+            </dl>
             <div id="more-copy"></div>
-            <p id="size">Measuring…</p>
           </details>
         </header>
+        <section class="media-tray" id="media-tray" hidden aria-label="External materials and media">
+          <p class="media-tray-kicker">Media</p>
+          <div class="media-tray-scroll" id="media-tray-scroll"></div>
+        </section>
       </div>
 
       <aside class="panel hair-panel" id="hair-panel" hidden>
@@ -57,14 +84,9 @@
       <div class="scale" id="scale" hidden>
         <span class="bar" id="scale-bar"></span>
         <span id="scale-label">1 nm</span>
-        <button type="button" class="text-link hair-link" id="hair-link" aria-label="Compare width with a hair" title="Compare this size with the width of a hair">
-          <span class="hair-mark" aria-hidden="true"></span>
-          <span id="hair-link-label">Compare width</span>
-        </button>
       </div>
 
       <div class="corner">
-        <p class="source" id="source" tabindex="0"></p>
         <div class="zoom" role="group" aria-label="Zoom">
           <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
           <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
@@ -89,10 +111,8 @@
           <div class="media-overlay-stage" id="media-overlay-stage"></div>
           <div class="media-overlay-copy">
             <h2 class="media-overlay-title" id="media-overlay-title"></h2>
-            <p class="media-overlay-meta" id="media-overlay-meta"></p>
-            <p class="media-overlay-comparison" id="media-overlay-comparison"></p>
-            <p class="media-overlay-source" id="media-overlay-source"></p>
-            <a class="media-overlay-open" id="media-overlay-open-source" href="#" target="_blank" rel="noopener noreferrer">Open source page</a>
+            <p class="media-overlay-detail" id="media-overlay-detail"></p>
+            <a class="media-overlay-source-link" id="media-overlay-source-link" href="#" target="_blank" rel="noopener noreferrer"></a>
           </div>
         </div>
       </div>

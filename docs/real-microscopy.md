@@ -17,3 +17,10 @@ The viewer’s **Compare** strip (left panel, above **More info**) lists microsc
 1. Add an entry to `items` in `src/media-references.json` with required `steps: […]`.
 2. `kind`: `image`, `embed`, or `video` for in-viewer overlay; `openExternal: true` for link-out only.
 3. Prefer **Commons / CC** URLs or **embed** for YouTube; use `stainNote` when colour is from stain.
+
+## Image weight & thumbnails
+
+- **Overlay (`src`)** — use Commons **1280px** JPEG/PNG derivatives (`thumb.wikimedia.org/.../1280px-...`), not multi‑megabyte originals.
+- **Tray (`thumb`)** — Commons **330px** derivative (reliable; do not upscale to 480px — Wikimedia returns 400). Crop with `thumbFocus` (`object-position`). Optional `overlayFocus` for the overlay.
+- **↗** cards open the publisher page; **⤢** cards preview in the viewer.
+- For print/installation inspiration, pick stills with strong composition first; tune `thumbFocus` to the sculptural detail (cell chains, stalks, filaments).

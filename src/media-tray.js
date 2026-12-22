@@ -7,10 +7,8 @@ const overlayBackdrop = document.querySelector("#media-overlay-backdrop");
 const overlayClose = document.querySelector("#media-overlay-close");
 const overlayStage = document.querySelector("#media-overlay-stage");
 const overlayTitle = document.querySelector("#media-overlay-title");
-const overlayMeta = document.querySelector("#media-overlay-meta");
-const overlayComparison = document.querySelector("#media-overlay-comparison");
-const overlaySource = document.querySelector("#media-overlay-source");
-const overlayOpenSource = document.querySelector("#media-overlay-open-source");
+const overlayDetail = document.querySelector("#media-overlay-detail");
+const overlaySourceLink = document.querySelector("#media-overlay-source-link");
 
 const itemsById = new Map(refsCatalog.items.map((item) => [item.id, item]));
 
@@ -28,6 +26,10 @@ function opensExternally(item) {
   return item.openExternal === true;
 }
 
+function opensInOverlay(item) {
+  return !opensExternally(item) && (item.kind === "image" || item.kind === "video" || item.kind === "embed");
+}
+
 function escapeHtml(text) {
   return text
     .replaceAll("&", "&amp;")
@@ -40,6 +42,11 @@ function thumbFor(item) {
   if (item.thumb) return item.thumb;
   if (opensExternally(item)) return null;
   return item.src;
+}
+
+function applyImageFocus(img, focus) {
+  if (!focus) return;
+  img.style.objectPosition = focus;
 }
 
 export function updateMediaTray(chapterId, stepIndex) {
@@ -55,7 +62,11 @@ export function updateMediaTray(chapterId, stepIndex) {
     btn.type = "button";
     btn.className = "media-tray-card";
     if (opensExternally(item)) btn.classList.add("media-tray-card--external");
+    else if (opensInOverlay(item)) btn.classList.add("media-tray-card--in-app");
     btn.dataset.refId = item.id;
+
+    const thumbWrap = document.createElement("span");
+    thumbWrap.className = "media-tray-thumb-wrap";
     const thumb = thumbFor(item);
     if (thumb) {
       const img = document.createElement("img");
@@ -64,20 +75,29 @@ export function updateMediaTray(chapterId, stepIndex) {
       img.alt = "";
       img.loading = "lazy";
       img.decoding = "async";
-      btn.append(img);
+      applyImageFocus(img, item.thumbFocus);
+      img.addEventListener("error", () => {
+        if (item.src && img.src !== item.src) img.src = item.src;
+      });
+      thumbWrap.append(img);
     } else {
       const icon = document.createElement("span");
       icon.className = "media-tray-thumb media-tray-thumb--cite";
       icon.textContent = "↗";
       icon.setAttribute("aria-hidden", "true");
-      btn.append(icon);
+      thumbWrap.append(icon);
     }
+    btn.append(thumbWrap);
+
     const cap = document.createElement("span");
     cap.className = "media-tray-label";
     cap.textContent = item.label;
     btn.append(cap);
+
     if (opensExternally(item)) {
-      btn.setAttribute("aria-label", `${item.label} — opens source in new tab`);
+      btn.setAttribute("aria-label", `${item.label} — opens in new tab`);
+    } else {
+      btn.setAttribute("aria-label", `${item.label} — preview in viewer`);
     }
     btn.addEventListener("click", () => openMediaRef(item.id, btn));
     trayScroller.append(btn);
@@ -88,12 +108,22 @@ function clearStage() {
   overlayStage.replaceChildren();
 }
 
+function openSourcePage(item) {
+  window.open(item.source.url, "_blank", "noopener,noreferrer");
+}
+
 function buildMediaNode(item) {
   if (item.kind === "image" && item.src) {
     const img = document.createElement("img");
     img.className = "media-overlay-img";
     img.src = item.src;
     img.alt = item.title;
+    img.decoding = "async";
+    applyImageFocus(img, item.overlayFocus || item.thumbFocus);
+    img.addEventListener("error", () => {
+      closeMediaOverlay();
+      openSourcePage(item);
+    });
     return img;
   }
   if (item.kind === "video" && item.src) {
@@ -118,24 +148,20 @@ function buildMediaNode(item) {
   return null;
 }
 
-function formatMeta(item) {
-  const bits = [item.microscopy];
+function overlayDetailText(item) {
+  const bits = [];
+  if (item.microscopy) bits.push(item.microscopy);
   if (item.stainNote) bits.push(item.stainNote);
   if (item.motionNote) bits.push(item.motionNote);
-  return bits.filter(Boolean).join(" ");
-}
-
-function formatSource(item) {
-  const { label, url, license } = item.source;
-  const lic = license ? ` · ${license}` : "";
-  return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>${escapeHtml(lic)}`;
+  if (item.comparison) bits.push(item.comparison);
+  return bits.join(" · ");
 }
 
 export function openMediaRef(id, trigger = null) {
   const item = itemsById.get(id);
   if (!item) return;
   if (opensExternally(item)) {
-    window.open(item.source.url, "_blank", "noopener,noreferrer");
+    openSourcePage(item);
     return;
   }
   lastTrigger = trigger;
@@ -143,17 +169,12 @@ export function openMediaRef(id, trigger = null) {
   clearStage();
   const media = buildMediaNode(item);
   if (media) overlayStage.append(media);
-  else {
-    const hint = document.createElement("p");
-    hint.className = "media-overlay-cite-hint";
-    hint.textContent = "Open the source link below for the figure or footage.";
-    overlayStage.append(hint);
-  }
   overlayTitle.textContent = item.title;
-  overlayMeta.textContent = formatMeta(item);
-  overlayComparison.textContent = item.comparison || "";
-  overlaySource.innerHTML = formatSource(item);
-  overlayOpenSource.href = item.source.url;
+  const detail = overlayDetailText(item);
+  overlayDetail.textContent = detail;
+  overlayDetail.hidden = !detail;
+  overlaySourceLink.textContent = `${item.source.label} ↗`;
+  overlaySourceLink.href = item.source.url;
   overlayEl.hidden = false;
   document.body.classList.add("media-overlay-open");
   overlayOpen = true;

@@ -13,7 +13,7 @@ Stills and screen recordings for the Wild Cultures site come from the organism v
 | Public | https://wildcultures.vercel.app |
 | GitHub | https://github.com/flybylow/organisms |
 
-Use **Chapter** in the title card to jump between organisms.
+Use the ← → arrows on the organism name to move between chapters. Parts of the current cell sit in the **Parts** cards underneath. Do not return to a flat list of leftover cylinder cells.
 
 ## What to capture (20 Dec 2026)
 
@@ -25,7 +25,7 @@ For each of the five chapters, one pass:
 
 Chapters: Shewanella, Geobacter, Gallionella, Bacillus, Sporosarcina.
 
-Optional B-roll: chapter picker, click a part label, Prev/Next count (`n / 28`).
+Optional B-roll: organism arrows, click a Parts card, click a part label on the cell.
 
 Drop raw files into:
 
