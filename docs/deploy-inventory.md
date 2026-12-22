@@ -1,5 +1,7 @@
 # Deploy inventory (Wild Cultures stack)
 
+Viewer release labels: [versions.md](versions.md) (`package.json` + git).
+
 | Project | Local path | GitHub | Vercel project | URLs |
 | --- | --- | --- | --- | --- |
 | Organism viewer | `/Users/warddem/dev/organisms` | `flybylow/organisms` | `organisms` | https://wildcultures.vercel.app · https://organisms.vercel.app (share whole cell: `/#chapter=shewanella&step=0`) |

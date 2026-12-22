@@ -9,7 +9,7 @@ import * as THREE from "three";
 
 const FOV = 20;
 export const STEP = 1 / 60; // fixed simulation step, in seconds of sim time
-const MAX_STEPS_PER_FRAME = 24;
+const MAX_STEPS_PER_FRAME = 32;
 
 export class Stage {
   constructor(canvas) {
@@ -26,6 +26,10 @@ export class Stage {
     this.zoom = 1;
     this.minZoom = 1;
     this.maxZoom = 8;
+    this.panX = 0;
+    this.panY = 0;
+    this.onView = null; // () => void, after zoom or pan
+    this._drag = null;
 
     this.running = true;
     this.timeScale = 1;
@@ -44,6 +48,18 @@ export class Stage {
     }
     this.resize();
     this.loop = this.loop.bind(this);
+    this.canvas.addEventListener("pointerdown", (e) => this.onPointerDown(e));
+    this.canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
+    this.canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
+    this.canvas.addEventListener("pointercancel", (e) => this.onPointerUp(e));
+    this.canvas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        this.zoomAt(e, e.deltaY > 0 ? 1 / 1.08 : 1.08);
+      },
+      { passive: false },
+    );
     requestAnimationFrame(this.loop);
   }
 
@@ -53,6 +69,8 @@ export class Stage {
 
   setDish(radius) {
     this.radius = radius;
+    this.panX = 0;
+    this.panY = 0;
     this.frame();
   }
 
@@ -66,11 +84,20 @@ export class Stage {
     const fitH = r / Math.tan(half);
     const fitW = r / (Math.tan(half) * aspect);
     const dist = Math.max(fitH, fitW) / this.zoom;
-    this.camera.position.set(0, 0, dist);
-    this.camera.lookAt(0, 0, 0);
+    this.clampPan();
+    this.camera.position.set(this.panX, this.panY, dist);
+    this.camera.lookAt(this.panX, this.panY, 0);
     this.camera.near = dist * 0.1;
     this.camera.far = dist * 4;
     this.camera.updateProjectionMatrix();
+  }
+
+  clampPan() {
+    const max = this.radius * Math.max(0, 1 - 1 / this.zoom) * 0.98;
+    const d = Math.hypot(this.panX, this.panY);
+    if (d <= max || d < 1e-6) return;
+    this.panX *= max / d;
+    this.panY *= max / d;
   }
 
   setZoom(z) {
@@ -78,11 +105,59 @@ export class Stage {
     if (next === this.zoom) return this.zoom;
     this.zoom = next;
     this.frame();
+    this.onView?.();
     return this.zoom;
   }
 
   zoomBy(factor) {
     return this.setZoom(this.zoom * factor);
+  }
+
+  // Zoom keeping the dish point under the cursor where it is.
+  zoomAt(event, factor) {
+    const before = this.pick(event);
+    this.setZoom(this.zoom * factor);
+    if (!before) return this.zoom;
+    const after = this.pick(event);
+    if (!after) return this.zoom;
+    this.panX += before.x - after.x;
+    this.panY += before.y - after.y;
+    this.frame();
+    this.onView?.();
+    return this.zoom;
+  }
+
+  onPointerDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    this._drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    this.canvas.setPointerCapture(e.pointerId);
+    this.canvas.classList.add("dragging");
+  }
+
+  onPointerMove(e) {
+    if (!this._drag || e.pointerId !== this._drag.id) return;
+    const dx = e.clientX - this._drag.x;
+    const dy = e.clientY - this._drag.y;
+    if (dx === 0 && dy === 0) return;
+    if (Math.hypot(dx, dy) > 3) this._drag.moved = true;
+    this._drag.x = e.clientX;
+    this._drag.y = e.clientY;
+    const ppu = this.pixelsPerUm() || 1;
+    this.panX -= dx / ppu;
+    this.panY += dy / ppu;
+    this.frame();
+    this.onView?.();
+  }
+
+  onPointerUp(e) {
+    if (!this._drag || e.pointerId !== this._drag.id) return;
+    this._drag = null;
+    this.canvas.classList.remove("dragging");
+    try {
+      this.canvas.releasePointerCapture(e.pointerId);
+    } catch {
+      /* already released */
+    }
   }
 
   resize() {

@@ -31,6 +31,8 @@ const SLEEP_LEVEL = 0.04;
 const FEED_GAP = 1.2; // µm from a grain surface that counts as touching
 const FEED_CHARGE = 0.6; // extra energy per second while touching iron
 const FLICK_SHOW = 0.25; // s, how long a flick stays highlighted
+const MAX_AGE_MEAN = 48; // s, time a rod can live before it dies of age
+const MAX_AGE_SPREAD = 14;
 
 export class Cells {
   constructor(count, dishRadius, rng) {
@@ -47,21 +49,12 @@ export class Cells {
     this.speed = new Float32Array(count);
     this.flick = new Float32Array(count); // time left to show a flick
     this.feeding = new Uint8Array(count);
-    // Not every cell answers the iron. In the measurements only up to ~35% of cells near a mineral
-    // started swimming; the rest stayed still. Each cell gets this trait once, at birth.
-    this.motile = new Uint8Array(count);
-
-    for (let i = 0; i < count; i++) {
-      const r = (dishRadius - 2) * Math.sqrt(rng.next());
-      const a = rng.next() * Math.PI * 2;
-      this.x[i] = r * Math.cos(a);
-      this.y[i] = r * Math.sin(a);
-      this.dir[i] = rng.next() * Math.PI * 2;
-      this.energy[i] = rng.next() * 0.15; // everyone starts tired and still
-      this.phase[i] = STILL;
-      this.motile[i] = 0;
-    }
-    this.setMotileShare(0, rng);
+    // Seconds of rest after a swim. Tired cells sit still so others can take the iron.
+    this.rest = new Float32Array(count);
+    this.live = new Uint8Array(count);
+    this.nLive = 0;
+    this.age = new Float32Array(count);
+    this.maxAge = new Float32Array(count);
 
     const bins = Math.ceil((2 * dishRadius) / BIN) + 1;
     this.bins = bins;
@@ -69,32 +62,146 @@ export class Cells {
     this.next = new Int32Array(count);
   }
 
-  // Mark a share of the cells as able to swim. The order is fixed by the seed,
-  // so moving the slider adds or removes the same cells every time.
-  setMotileShare(share, rng) {
-    if (!this.order) {
-      this.order = Array.from({ length: this.n }, (_, i) => i);
-      for (let i = this.n - 1; i > 0; i--) {
-        const j = Math.floor(rng.next() * (i + 1));
-        [this.order[i], this.order[j]] = [this.order[j], this.order[i]];
-      }
+  rollMaxAge() {
+    return Math.max(16, MAX_AGE_MEAN + MAX_AGE_SPREAD * this.rng.gauss());
+  }
+
+  die(i) {
+    if (!this.live[i]) return;
+    this.live[i] = 0;
+    this.phase[i] = STILL;
+    this.speed[i] = 0;
+    this.nLive--;
+  }
+
+  // Sandbox: a full dish of tired rods. The kiosk story does not use this.
+  fillDish() {
+    const { n, R, rng } = this;
+    for (let i = 0; i < n; i++) {
+      const r = (R - 2) * Math.sqrt(rng.next());
+      const a = rng.next() * Math.PI * 2;
+      this.x[i] = r * Math.cos(a);
+      this.y[i] = r * Math.sin(a);
+      this.dir[i] = rng.next() * Math.PI * 2;
+      this.energy[i] = rng.next() * 0.15;
+      this.phase[i] = STILL;
+      this.speed[i] = 0;
+      this.rest[i] = 0;
+      this.live[i] = 1;
+      this.age[i] = 0;
+      this.maxAge[i] = this.rollMaxAge();
     }
-    const k = Math.round(share * this.n);
-    for (let r = 0; r < this.n; r++) this.motile[this.order[r]] = r < k ? 1 : 0;
+    this.nLive = n;
+  }
+
+  // A small mud cluster stuck to a grain — how a colony actually starts (Notion).
+  seedAt(cx, cy, radius, k) {
+    const { n, rng } = this;
+    const count = Math.max(4, Math.min(n, k | 0));
+    this.live.fill(0);
+    this.nLive = 0;
+    for (let i = 0; i < count; i++) {
+      const r = radius * Math.sqrt(rng.next());
+      const a = rng.next() * Math.PI * 2;
+      this.x[i] = cx + r * Math.cos(a);
+      this.y[i] = cy + r * Math.sin(a);
+      this.dir[i] = rng.next() * Math.PI * 2;
+      this.energy[i] = rng.next() * 0.08;
+      this.phase[i] = STILL;
+      this.speed[i] = 0;
+      this.rest[i] = 1 + 3 * rng.next();
+      this.live[i] = 1;
+      this.age[i] = 0;
+      this.maxAge[i] = this.rollMaxAge();
+    }
+    this.nLive = count;
+  }
+
+  huddle(cx, cy, radius) {
+    const { n, rng } = this;
+    if (this.nLive === 0) {
+      this.seedAt(cx, cy, radius, Math.max(10, Math.round(n * 0.04)));
+      return;
+    }
+    for (let i = 0; i < n; i++) {
+      if (!this.live[i]) continue;
+      const r = radius * Math.sqrt(rng.next());
+      const a = rng.next() * Math.PI * 2;
+      this.x[i] = cx + r * Math.cos(a);
+      this.y[i] = cy + r * Math.sin(a);
+      this.phase[i] = STILL;
+      this.speed[i] = 0;
+      this.energy[i] = rng.next() * 0.1;
+      this.rest[i] = 1 + 2 * rng.next();
+    }
+  }
+
+  // Binary fission into free slots. Boom only. Cap is this.n, not more rods than the dish holds.
+  fission(dt, doubling) {
+    const { n, rng, live } = this;
+    if (this.nLive >= n || this.nLive === 0) return;
+    const p = dt / doubling;
+    for (let i = 0; i < n && this.nLive < n; i++) {
+      if (!live[i] || this.energy[i] < 0.22 || rng.next() >= p) continue;
+      let j = -1;
+      for (let s = 0; s < n; s++) {
+        if (!live[s]) {
+          j = s;
+          break;
+        }
+      }
+      if (j < 0) return;
+      const a = this.dir[i] + Math.PI / 2;
+      this.x[j] = this.x[i] + Math.cos(a) * 1.4;
+      this.y[j] = this.y[i] + Math.sin(a) * 1.4;
+      this.dir[j] = this.dir[i] + rng.range(-0.4, 0.4);
+      this.energy[i] *= 0.5;
+      this.energy[j] = this.energy[i];
+      this.phase[j] = STILL;
+      this.speed[j] = 0;
+      this.rest[j] = 0.4 + rng.next();
+      this.memory[j] = this.memory[i];
+      this.live[j] = 1;
+      this.age[j] = 0;
+      this.maxAge[j] = this.rollMaxAge();
+      this.nLive++;
+    }
+  }
+
+  cull(dt, halfLife, keep) {
+    const { n, rng, live } = this;
+    if (this.nLive <= keep) return;
+    const p = 1 - Math.pow(0.5, dt / halfLife);
+    for (let i = 0; i < n && this.nLive > keep; i++) {
+      if (!live[i] || rng.next() >= p) continue;
+      this.die(i);
+    }
+  }
+
+  sleepAll() {
+    for (let i = 0; i < this.n; i++) {
+      if (!this.live[i]) continue;
+      this.phase[i] = STILL;
+      this.speed[i] = 0;
+      this.energy[i] = Math.min(this.energy[i], 0.05);
+    }
   }
 
   step(dt, p, iron, flavin) {
-    const { n, rng } = this;
+    const { n, rng, rest } = this;
     const { x, y, dir, phase, energy, memory, pull, speed, flick, feeding } = this;
-    if (p.motileShare !== this.share) {
-      this.share = p.motileShare;
-      this.setMotileShare(p.motileShare, rng);
-    }
     const drain = 1 / p.stamina;
     const jig = Math.sqrt(2 * TRANSLATION_D * p.jiggle * dt);
     const turnJig = Math.sqrt(2 * ROTATION_D * p.jiggle * dt);
+    const startRate = p.motileShare * 1.8;
 
     for (let i = 0; i < n; i++) {
+      if (!this.live[i]) continue;
+      this.age[i] += dt;
+      if (this.age[i] >= this.maxAge[i]) {
+        this.die(i);
+        continue;
+      }
       const f = flavin.sample(x[i], y[i]);
       const a = iron.pull(x[i], y[i], p.reach, f, p.flavinBoost);
       pull[i] = a;
@@ -104,15 +211,20 @@ export class Cells {
       feeding[i] = g ? 1 : 0;
       if (g) g.amount = Math.max(0, g.amount - p.appetite * dt);
 
-      // 1. Energy
+      // 1. Energy — any cell can swim if it is charged and near iron. After a run it
+      // rests, so the same rods do not keep the floor. Far from a grain they only jiggle.
       const moving = phase[i] !== STILL;
       let e = energy[i] + (CHARGE * a + (g ? FEED_CHARGE : 0) - BASAL - (moving ? drain : 0)) * dt;
       energy[i] = e = e < 0 ? 0 : e > 1 ? 1 : e;
-      if (!moving && e > p.wake && this.motile[i]) {
-        phase[i] = FORWARD;
-        memory[i] = a;
-      } else if (moving && (e < SLEEP_LEVEL || !this.motile[i])) {
+      if (moving && e < SLEEP_LEVEL) {
         phase[i] = STILL;
+        rest[i] = 4 + 5 * rng.next();
+      } else if (!moving) {
+        if (rest[i] > 0) rest[i] -= dt;
+        else if (e > p.wake && a > 0.05 && startRate > 0 && rng.next() < startRate * dt) {
+          phase[i] = FORWARD;
+          memory[i] = a;
+        }
       }
 
       // 2. Sense: relative change against memory (cells feel ratios, not amounts)
@@ -170,6 +282,7 @@ export class Cells {
     const { n, x, y, dir, phase, head, next, bins, R } = this;
     head.fill(-1);
     for (let i = 0; i < n; i++) {
+      if (!this.live[i]) continue;
       const bx = Math.min(bins - 1, Math.max(0, Math.floor((x[i] + R) / BIN)));
       const by = Math.min(bins - 1, Math.max(0, Math.floor((y[i] + R) / BIN)));
       const b = by * bins + bx;
@@ -180,6 +293,7 @@ export class Cells {
     const reach2 = (2 * HALF_LENGTH + touch) ** 2;
     const align = p.bump * dt;
     for (let i = 0; i < n; i++) {
+      if (!this.live[i]) continue;
       const bx = Math.min(bins - 1, Math.max(0, Math.floor((x[i] + R) / BIN)));
       const by = Math.min(bins - 1, Math.max(0, Math.floor((y[i] + R) / BIN)));
       for (let oy = -1; oy <= 1; oy++) {
@@ -189,7 +303,7 @@ export class Cells {
           const xx = bx + ox;
           if (xx < 0 || xx >= bins) continue;
           for (let j = head[yy * bins + xx]; j !== -1; j = next[j]) {
-            if (j <= i) continue;
+            if (j <= i || !this.live[j]) continue;
             const ddx = x[j] - x[i];
             const ddy = y[j] - y[i];
             if (ddx * ddx + ddy * ddy > reach2) continue;
@@ -218,6 +332,7 @@ export class Cells {
     const { n, x, y, dir, R } = this;
     const limit = R - HALF_LENGTH - ROD_RADIUS;
     for (let i = 0; i < n; i++) {
+      if (!this.live[i]) continue;
       const r = Math.hypot(x[i], y[i]);
       if (r <= limit) continue;
       const ux = x[i] / r;
@@ -242,12 +357,26 @@ export class Cells {
   counts() {
     let still = 0, forward = 0, reverse = 0, feeding = 0;
     for (let i = 0; i < this.n; i++) {
+      if (!this.live[i]) continue;
       if (this.phase[i] === STILL) still++;
       else if (this.phase[i] === FORWARD) forward++;
       else reverse++;
       if (this.feeding[i]) feeding++;
     }
-    return { still, forward, reverse, feeding };
+    return { live: this.nLive, still, forward, reverse, feeding };
+  }
+
+  ages() {
+    let sum = 0;
+    let left = 0;
+    let n = 0;
+    for (let i = 0; i < this.n; i++) {
+      if (!this.live[i]) continue;
+      sum += this.age[i];
+      left += Math.max(0, this.maxAge[i] - this.age[i]);
+      n++;
+    }
+    return { avg: n ? sum / n : 0, left: n ? left / n : 0 };
   }
 }
 

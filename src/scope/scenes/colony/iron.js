@@ -2,8 +2,8 @@
 // A grain has an amount from 1 (fresh, rust) to 0 (used up, grey Fe(II)).
 // Its pull on cells falls off with distance; flavins in the water stretch that reach.
 
-export const GRAIN_MIN_R = 1.5; // µm, body radius of an almost spent grain
-export const GRAIN_MAX_R = 5; // µm, body radius of a fresh grain
+export const GRAIN_MIN_R = 2.4; // µm, body radius of an almost spent grain
+export const GRAIN_MAX_R = 11; // µm, body radius of a fresh grain
 
 export class Iron {
   constructor() {
@@ -29,7 +29,15 @@ export class Iron {
   }
 
   add(x, y, rng) {
-    this.grains.push({ x, y, amount: 1, spin: rng.next() * Math.PI * 2, squash: rng.range(0.7, 1.0) });
+    this.grains.push({
+      x,
+      y,
+      amount: 1,
+      spin: rng.next() * Math.PI * 2,
+      pitch: rng.range(0.08, 0.28),
+      roll: rng.range(-0.18, 0.18),
+      squash: rng.range(0.88, 1.12),
+    });
   }
 
   // Pull felt at a point, 0..~1. `flavin` is the local flavin level.

@@ -6,7 +6,10 @@
     <meta name="theme-color" content="#16120e" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Microscope" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>Microscope · Organisms</title>
     <script>
       if (/[?&#]install=1(?:&|$)/.test(location.search + "&" + location.hash)) {
@@ -46,32 +49,33 @@
       </nav>
 
       <aside class="kiosk" id="kiosk" aria-label="Installation controls">
+        <label class="kiosk-line">
+          <span class="kiosk-label">Zoom</span>
+          <span class="kiosk-value" id="kiosk-zoom-read">1.0×</span>
+          <input id="kiosk-zoom" type="range" min="1" max="8" step="0.1" value="1" />
+        </label>
+        <label class="kiosk-line">
+          <span class="kiosk-label">Time</span>
+          <span class="kiosk-value" id="kiosk-time-read">1×</span>
+          <input id="kiosk-time" type="range" min="0.25" max="16" step="0.25" value="1" />
+        </label>
+        <div class="kiosk-legend" id="kiosk-legend"></div>
+        <button type="button" class="kiosk-fs" id="kiosk-fs">Full screen</button>
+      </aside>
+
+      <button type="button" class="kiosk-admin-hit" id="kiosk-admin-hit" aria-label="Admin"></button>
+      <aside class="kiosk-admin" id="kiosk-admin" hidden>
         <div class="kiosk-row">
           <button type="button" id="kiosk-pause">Pause</button>
           <button type="button" id="kiosk-reset">Reset</button>
         </div>
         <div class="kiosk-block">
-          <span class="kiosk-label">Zoom</span>
-          <div class="kiosk-row kiosk-zoom" role="group" aria-label="Zoom">
-            <button type="button" id="kiosk-zoom-out" aria-label="Zoom out">−</button>
-            <span class="kiosk-zoom-read" id="kiosk-zoom-read">1.0×</span>
-            <button type="button" id="kiosk-zoom-in" aria-label="Zoom in">+</button>
-          </div>
-        </div>
-        <div class="kiosk-block">
           <span class="kiosk-label">Look</span>
           <div class="kiosk-look" role="group" aria-label="Look">
-            <button type="button" data-look="phase" aria-pressed="true">Microscope</button>
-            <button type="button" data-look="wild" aria-pressed="false">Wild Cultures</button>
+            <button type="button" data-look="phase" aria-pressed="false">Microscope</button>
+            <button type="button" data-look="wild" aria-pressed="true">Wild Cultures</button>
           </div>
         </div>
-        <label class="kiosk-block kiosk-slider">
-          <span class="kiosk-head">
-            <span class="kiosk-label">Time</span>
-            <span class="kiosk-value" id="kiosk-time-read">1×</span>
-          </span>
-          <input id="kiosk-time" type="range" min="0.25" max="8" step="0.25" value="1" />
-        </label>
         <label class="kiosk-block kiosk-slider">
           <span class="kiosk-head">
             <span class="kiosk-label">Seed</span>
@@ -80,14 +84,32 @@
           <input id="kiosk-seed" type="range" min="1" max="99" step="1" value="7" />
         </label>
         <span class="kiosk-clock" id="kiosk-clock">0:00.0</span>
+        <button type="button" id="kiosk-admin-done">Table</button>
       </aside>
 
       <p class="turn" role="status">Turn the phone to landscape</p>
 
       <div class="scale">
         <span class="scale-bar" id="scale-bar"></span>
-        <span id="scale-label">10 µm</span>
+        <span class="scale-row">
+          <span id="scale-label">10 µm</span>
+          <span class="kiosk-phase" id="kiosk-phase">Lag</span>
+        </span>
       </div>
+      <aside class="scope-hud" id="scope-hud">
+        <p class="scope-title" id="scope-title"></p>
+        <div class="scope-card" id="scope-card" aria-label="Colony">
+          <div class="scope-card-grid">
+            <div><b id="stat-run">  0</b><span>run</span></div>
+            <div><b id="stat-still">  0</b><span>still</span></div>
+            <div>
+              <b><span id="stat-age">0.0</span><i> / <span id="stat-left"> 0</span></i></b>
+              <span>age</span>
+            </div>
+            <div><b id="stat-iron">100</b><span>iron</span></div>
+          </div>
+        </div>
+      </aside>
     </main>
     <script type="module" src="/src/scope/main.js"></script>
   </body>

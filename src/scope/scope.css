@@ -30,7 +30,12 @@ main {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: crosshair;
+  cursor: grab;
+  touch-action: none;
+}
+
+#view.dragging {
+  cursor: grabbing;
 }
 
 .box {
@@ -238,6 +243,75 @@ main {
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
 }
 
+.scale-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+#scale-label {
+  display: inline-block;
+  min-width: 5.6ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.scope-hud {
+  display: none;
+}
+
+.scope-title {
+  margin: 0;
+}
+
+.scope-card {
+  padding: 6px 12px 7px;
+  background: rgba(16, 14, 12, 0.55);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+}
+
+.scope-card-grid {
+  display: grid;
+  grid-template-columns: 3.2ch 3.2ch 8.2ch 3.2ch;
+  gap: 0 16px;
+}
+
+.scope-card-grid div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.scope-card-grid b {
+  display: block;
+  box-sizing: content-box;
+  width: 100%;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.scope-card-grid b i {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 10px;
+  margin-left: 0.15em;
+}
+
+.scope-card-grid span {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 760px) {
   .panel {
     top: auto;
@@ -251,22 +325,35 @@ main {
 /* Circle = short side of the viewport (the hood hole). Strip on the right. */
 
 .kiosk,
+.kiosk-admin,
+.kiosk-admin-hit,
 .turn {
   display: none;
 }
 
 html.install {
   --wood: #16120e;
-  --strip: clamp(220px, 32vw, 36vw);
-  --dish: min(100vh, calc(100vw - var(--strip)));
-  --dish: min(100dvh, calc(100dvw - var(--strip)));
+  --strip: clamp(200px, 30vw, 36vw);
+  --vv-x: 0px;
+  --vv-y: 0px;
+  --vv-w: 100svw;
+  --vv-h: 100svh;
+  --dish: min(var(--vv-h), calc(var(--vv-w) - var(--strip)));
   overscroll-behavior: none;
   touch-action: manipulation;
 }
 
 html.install,
-html.install body,
+html.install body {
+  background: var(--wood);
+}
+
 html.install main {
+  position: fixed;
+  left: var(--vv-x);
+  top: var(--vv-y);
+  width: var(--vv-w);
+  height: var(--vv-h);
   background: var(--wood);
 }
 
@@ -294,6 +381,36 @@ html.install .scale {
   font-size: 11px;
 }
 
+html.install .scope-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  left: calc(var(--dish) / 2);
+  top: max(10px, calc((100dvh - var(--dish)) / 2 + 14px));
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+html.install .scope-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+html.install .kiosk-phase {
+  display: inline-block;
+  min-width: 5.2em;
+  margin: 0 0 0 2px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
 html.install .kiosk {
   display: flex;
   flex-direction: column;
@@ -306,18 +423,71 @@ html.install .kiosk {
   width: var(--strip);
   z-index: 2;
   padding: 12px 12px;
+  padding-top: max(48px, env(safe-area-inset-top));
+  padding-right: max(28px, env(safe-area-inset-right));
+  padding-bottom: max(36px, env(safe-area-inset-bottom));
+  background: var(--wood);
+}
+
+html.install.fs .kiosk,
+html.install:fullscreen .kiosk {
   padding-top: max(12px, env(safe-area-inset-top));
   padding-right: max(12px, env(safe-area-inset-right));
   padding-bottom: max(12px, env(safe-area-inset-bottom));
-  background: var(--wood);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+}
+
+html.install .kiosk-admin-hit {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0.01;
+  cursor: pointer;
+}
+
+html.install .kiosk-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 7;
+  width: min(280px, calc(var(--strip) - 16px));
+  padding: 12px;
+  background: rgba(18, 16, 14, 0.94);
+  border: 1px solid var(--line);
+}
+
+html.install .kiosk-admin[hidden] {
+  display: none;
 }
 
 .kiosk-block {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.kiosk-line {
+  display: grid;
+  grid-template-columns: 3.4em 2.8em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.kiosk-line input[type="range"] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 .kiosk-row {
@@ -354,7 +524,8 @@ html.install .kiosk {
   color: var(--ink);
 }
 
-.kiosk button {
+.kiosk button,
+.kiosk-admin button {
   flex: 1;
   min-height: 44px;
   font: inherit;
@@ -369,11 +540,14 @@ html.install .kiosk {
 }
 
 .kiosk button:hover,
-.kiosk button:focus-visible {
+.kiosk button:focus-visible,
+.kiosk-admin button:hover,
+.kiosk-admin button:focus-visible {
   border-color: var(--accent);
 }
 
-.kiosk button:disabled {
+.kiosk button:disabled,
+.kiosk-admin button:disabled {
   opacity: 0.35;
   cursor: default;
 }
@@ -403,6 +577,66 @@ html.install .kiosk {
 .kiosk-clock {
   font-size: 14px;
   letter-spacing: 0.04em;
+}
+
+.kiosk-fs {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html.install .kiosk-fs {
+    display: none;
+  }
+}
+
+.kiosk-stats {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kiosk-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 3px 0;
+}
+
+.kiosk-stats span {
+  color: var(--muted);
+}
+
+.kiosk-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.kiosk-legend[hidden] {
+  display: none;
+}
+
+.kiosk-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.kiosk-phase {
+  display: none;
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .turn {

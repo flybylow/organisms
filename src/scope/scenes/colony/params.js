@@ -8,11 +8,11 @@ export const PARAMS = [
   { key: "grains", label: "Iron grains", type: "range", min: 0, max: 16, step: 1, value: 5, rebuild: true,
     hint: "Click the dish to drop more grains." },
   { key: "seed", label: "Seed", type: "range", min: 1, max: 99, step: 1, value: 7, rebuild: true },
-  { key: "timeScale", label: "Time", type: "range", min: 0.25, max: 8, step: 0.25, value: 1, unit: "×" },
+  { key: "timeScale", label: "Time", type: "range", min: 0.25, max: 16, step: 0.25, value: 1, unit: "×" },
 
   { group: "Swimming" },
-  { key: "motileShare", label: "Cells that can swim", type: "range", min: 0, max: 1, step: 0.01, value: 0.06,
-    hint: "Share of cells that answer the iron at all. Measured near minerals: 0 to about 35%. The rest only jiggle." },
+  { key: "motileShare", label: "How readily they swim", type: "range", min: 0, max: 1, step: 0.01, value: 0.06,
+    hint: "How often a charged cell near iron starts a run. At a given moment only a share of cells by a mineral are moving (measured 0–35%). They get tired and rest; others take over. It is not a trait for life." },
   { key: "vMin", label: "Cruise speed", type: "range", min: 2, max: 40, step: 1, value: 16, unit: "µm/s",
     hint: "Speed of a swimming cell far from iron (measured ≈ 16 µm/s)." },
   { key: "vMax", label: "Speed near iron", type: "range", min: 10, max: 100, step: 1, value: 55, unit: "µm/s",
@@ -33,7 +33,7 @@ export const PARAMS = [
     hint: "How long a full cell can swim with no iron before it stops." },
   { key: "wake", label: "Wake level", type: "range", min: 0.05, max: 0.9, step: 0.05, value: 0.3,
     hint: "Energy a still cell needs before it starts swimming." },
-  { key: "appetite", label: "Appetite", type: "range", min: 0, max: 0.01, step: 0.0005, value: 0.002,
+  { key: "appetite", label: "Appetite", type: "range", min: 0, max: 0.02, step: 0.0005, value: 0.002,
     hint: "How fast a feeding cell uses up a grain." },
 
   { group: "Iron and flavins" },
