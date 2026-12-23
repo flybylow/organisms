@@ -75,7 +75,6 @@ async function checkScope(page) {
   await visible(page, "#pause");
   await visible(page, ".bar");
   await hidden(page, "#kiosk");
-  await hidden(page, ".turn");
   const box = await page.locator("#view").boundingBox();
   const vp = page.viewportSize();
   if (!box || !vp) fail("/scope/ canvas has no box");
@@ -91,18 +90,54 @@ async function checkInstall(page) {
   await page.goto(`${BASE}/scope/?install=1`, { waitUntil: "networkidle" });
   if (!(await page.locator("html.install").count())) fail("?install=1 missing html.install");
   await visible(page, "#view");
-  await visible(page, "#kiosk");
-  await visible(page, "#kiosk-zoom");
-  await visible(page, "#kiosk-time");
   await visible(page, "#kiosk-phase");
-  await visible(page, "#kiosk-legend");
-  await visible(page, "#scope-card");
-  await visible(page, "#kiosk-zoom-read");
-  await visible(page, "#kiosk-fs");
+  await visible(page, "#kiosk-admin-hit");
+  await hidden(page, "#scope-hud");
+  await hidden(page, "#scope-card");
+  await hidden(page, "#kiosk-legend");
+  await hidden(page, "#kiosk-zoom");
+  await hidden(page, "#kiosk-time");
+  await hidden(page, "#kiosk-diameter");
+  await hidden(page, "#kiosk-x");
+  await hidden(page, "#kiosk-y");
+  await hidden(page, "#kiosk-fs");
   await hidden(page, "#kiosk-pause");
   await hidden(page, "#kiosk-admin");
   await page.locator("#kiosk-admin-hit").click();
   await visible(page, "#kiosk-pause");
+  await visible(page, "#kiosk-zoom");
+  await visible(page, "#kiosk-time");
+  await visible(page, "#kiosk-diameter");
+  await visible(page, "#kiosk-x");
+  await visible(page, "#kiosk-y");
+  await visible(page, "#kiosk-zoom-read");
+  await visible(page, "#kiosk-fs");
+  await visible(page, "#kiosk-stats");
+  await page.locator("#kiosk-stats").click();
+  await visible(page, "#scope-card");
+  await page.locator("#kiosk-stats").click();
+  await hidden(page, "#scope-card");
+  await page.locator("#kiosk-zoom").evaluate((el) => {
+    el.value = "3";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await visible(page, "#kiosk-legend");
+  await page.locator("#kiosk-zoom").evaluate((el) => {
+    el.value = "1";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await hidden(page, "#kiosk-legend");
+  await page.locator("#kiosk-diameter").evaluate((el) => {
+    el.value = "50";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const shrunk = await page.locator("#view").boundingBox();
+  if (!shrunk) fail("install canvas has no box after diameter change");
+  if (Math.abs(shrunk.height - 412 * 0.5) > 6) fail(`diameter slider should shrink the circle, got ${shrunk.height}`);
+  await page.locator("#kiosk-diameter").evaluate((el) => {
+    el.value = "70";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   await page.locator("#kiosk-admin-done").click();
   await hidden(page, "#kiosk-pause");
   await hidden(page, "#scene-select");
@@ -112,7 +147,34 @@ async function checkInstall(page) {
   const box = await page.locator("#view").boundingBox();
   if (!box) fail("install canvas has no box");
   if (Math.abs(box.width - box.height) > 2) fail(`install canvas is not square: ${box.width}×${box.height}`);
-  if (Math.abs(box.height - 412) > 4) fail(`install circle height ${box.height} is not the short side (412)`);
+  if (Math.abs(box.height - 412 * 0.7) > 6) fail(`install circle height ${box.height} is not 70% of the short side (412)`);
+  const vp = page.viewportSize();
+  if (!vp) fail("install viewport missing");
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  if (Math.abs(cx - vp.width / 2) > 4 || Math.abs(cy - vp.height / 2) > 4) {
+    fail(`install circle should be centred, centre ${cx.toFixed(1)},${cy.toFixed(1)}`);
+  }
+  await page.locator("#kiosk-admin-hit").click();
+  await page.locator("#kiosk-x").evaluate((el) => {
+    el.value = "24";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.locator("#kiosk-y").evaluate((el) => {
+    el.value = "-16";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const moved = await page.locator("#view").boundingBox();
+  if (!moved) fail("install canvas has no box after X/Y change");
+  if (Math.abs(moved.x - (box.x + 24)) > 3) fail(`X slider should nudge the circle, x=${moved.x}`);
+  if (Math.abs(moved.y - (box.y - 16)) > 3) fail(`Y slider should nudge the circle, y=${moved.y}`);
+  await page.reload({ waitUntil: "networkidle" });
+  const kept = await page.locator("#view").boundingBox();
+  if (!kept) fail("install canvas has no box after reload");
+  if (Math.abs(kept.x - moved.x) > 3 || Math.abs(kept.y - moved.y) > 3) {
+    fail(`X/Y offset should stay after reload, got ${kept.x},${kept.y}`);
+  }
+  await page.evaluate(() => localStorage.removeItem("scope-kiosk-offset"));
 }
 
 const browser = await chromium.launch({ headless: true, channel: "chrome" });

@@ -48,7 +48,19 @@
         <span class="clock" id="clock">0:00.0</span>
       </nav>
 
-      <aside class="kiosk" id="kiosk" aria-label="Installation controls">
+      <aside class="kiosk" id="kiosk" aria-label="Colour legend">
+        <div class="kiosk-legend" id="kiosk-legend" hidden></div>
+      </aside>
+
+      <button type="button" class="kiosk-admin-hit" id="kiosk-admin-hit" aria-label="Admin" aria-expanded="false">
+        <span class="kiosk-admin-mark" aria-hidden="true"></span>
+      </button>
+      <aside class="kiosk-admin" id="kiosk-admin" hidden>
+        <div class="kiosk-row">
+          <button type="button" id="kiosk-pause">Pause</button>
+          <button type="button" id="kiosk-reset">Reset</button>
+        </div>
+        <button type="button" id="kiosk-stats" aria-pressed="false">Show stats</button>
         <label class="kiosk-line">
           <span class="kiosk-label">Zoom</span>
           <span class="kiosk-value" id="kiosk-zoom-read">1.0×</span>
@@ -59,16 +71,21 @@
           <span class="kiosk-value" id="kiosk-time-read">1×</span>
           <input id="kiosk-time" type="range" min="0.25" max="16" step="0.25" value="1" />
         </label>
-        <div class="kiosk-legend" id="kiosk-legend"></div>
-        <button type="button" class="kiosk-fs" id="kiosk-fs">Full screen</button>
-      </aside>
-
-      <button type="button" class="kiosk-admin-hit" id="kiosk-admin-hit" aria-label="Admin"></button>
-      <aside class="kiosk-admin" id="kiosk-admin" hidden>
-        <div class="kiosk-row">
-          <button type="button" id="kiosk-pause">Pause</button>
-          <button type="button" id="kiosk-reset">Reset</button>
-        </div>
+        <label class="kiosk-line">
+          <span class="kiosk-label">Diameter</span>
+          <span class="kiosk-value" id="kiosk-diameter-read">70%</span>
+          <input id="kiosk-diameter" type="range" min="40" max="100" step="1" value="70" />
+        </label>
+        <label class="kiosk-line">
+          <span class="kiosk-label">X</span>
+          <span class="kiosk-value" id="kiosk-x-read">0</span>
+          <input id="kiosk-x" type="range" min="-80" max="80" step="1" value="0" />
+        </label>
+        <label class="kiosk-line">
+          <span class="kiosk-label">Y</span>
+          <span class="kiosk-value" id="kiosk-y-read">0</span>
+          <input id="kiosk-y" type="range" min="-80" max="80" step="1" value="0" />
+        </label>
         <div class="kiosk-block">
           <span class="kiosk-label">Look</span>
           <div class="kiosk-look" role="group" aria-label="Look">
@@ -84,10 +101,11 @@
           <input id="kiosk-seed" type="range" min="1" max="99" step="1" value="7" />
         </label>
         <span class="kiosk-clock" id="kiosk-clock">0:00.0</span>
-        <button type="button" id="kiosk-admin-done">Table</button>
+        <div class="kiosk-row">
+          <button type="button" class="kiosk-fs" id="kiosk-fs">Full screen</button>
+          <button type="button" id="kiosk-admin-done">Hide</button>
+        </div>
       </aside>
-
-      <p class="turn" role="status">Turn the phone to landscape</p>
 
       <div class="scale">
         <span class="scale-bar" id="scale-bar"></span>
@@ -96,7 +114,7 @@
           <span class="kiosk-phase" id="kiosk-phase">Lag</span>
         </span>
       </div>
-      <aside class="scope-hud" id="scope-hud">
+      <aside class="scope-hud" id="scope-hud" hidden>
         <div class="scope-stack">
           <p class="scope-title" id="scope-title"></p>
           <div class="scope-card" id="scope-card" aria-label="Colony">

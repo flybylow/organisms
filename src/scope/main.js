@@ -1,5 +1,5 @@
 // The microscope page: one stage, one scene at a time, a panel built from the scene's parameters.
-// Open /scope/ (or /scope/#scene=colony). Landscape kiosk: /scope/?install=1 (or #install=1).
+// Open /scope/ (or /scope/#scene=colony). Kiosk: /scope/?install=1 (or #install=1).
 
 import { Stage } from "./stage.js";
 import { createRng } from "./rng.js";
@@ -49,6 +49,12 @@ const kioskZoom = document.querySelector("#kiosk-zoom");
 const kioskZoomRead = document.querySelector("#kiosk-zoom-read");
 const kioskTime = document.querySelector("#kiosk-time");
 const kioskTimeRead = document.querySelector("#kiosk-time-read");
+const kioskDiameter = document.querySelector("#kiosk-diameter");
+const kioskDiameterRead = document.querySelector("#kiosk-diameter-read");
+const kioskX = document.querySelector("#kiosk-x");
+const kioskXRead = document.querySelector("#kiosk-x-read");
+const kioskY = document.querySelector("#kiosk-y");
+const kioskYRead = document.querySelector("#kiosk-y-read");
 const kioskLegend = document.querySelector("#kiosk-legend");
 const scopeTitle = document.querySelector("#scope-title");
 const statTotal = document.querySelector("#stat-total");
@@ -63,6 +69,8 @@ const kioskPhase = document.querySelector("#kiosk-phase");
 const kioskAdmin = document.querySelector("#kiosk-admin");
 const kioskAdminHit = document.querySelector("#kiosk-admin-hit");
 const kioskAdminDone = document.querySelector("#kiosk-admin-done");
+const kioskStatsBtn = document.querySelector("#kiosk-stats");
+const scopeHud = document.querySelector("#scope-hud");
 const kioskLookBtns = [...document.querySelectorAll("[data-look]")];
 const kioskFs = document.querySelector("#kiosk-fs");
 
@@ -165,6 +173,8 @@ function updateScale() {
   scaleLabel.textContent = `${um} µm`;
 }
 
+const LEGEND_ZOOM = 3;
+
 function paintLegend() {
   const legend = scene.legend?.() ?? [];
   const items = legend.map(([c, label]) => {
@@ -177,8 +187,9 @@ function paintLegend() {
   legendEl.hidden = legend.length === 0;
   legendEl.replaceChildren(...items.map((item) => item.cloneNode(true)));
   if (kioskLegend) {
-    kioskLegend.hidden = legend.length === 0;
-    kioskLegend.replaceChildren(...items);
+    const show = install && stage.zoom >= LEGEND_ZOOM && legend.length > 0;
+    kioskLegend.hidden = !show;
+    kioskLegend.replaceChildren(...(show ? items : []));
   }
 }
 
@@ -268,9 +279,11 @@ canvas.addEventListener("pointerup", (e) => {
   scene.pointer?.(stage.pick(e), e);
 });
 stage.onView = () => {
-  if (!kioskZoom) return;
-  kioskZoom.value = String(stage.zoom);
-  if (kioskZoomRead) kioskZoomRead.textContent = `${stage.zoom.toFixed(1)}×`;
+  if (kioskZoom) {
+    kioskZoom.value = String(stage.zoom);
+    if (kioskZoomRead) kioskZoomRead.textContent = `${stage.zoom.toFixed(1)}×`;
+  }
+  if (install) paintLegend();
 };
 
 function sceneFromHash() {
@@ -288,12 +301,125 @@ function syncKiosk() {
   if (kioskSeedRead) kioskSeedRead.textContent = String(params.seed ?? 1);
   if (kioskZoom) kioskZoom.value = String(stage.zoom);
   if (kioskZoomRead) kioskZoomRead.textContent = `${stage.zoom.toFixed(1)}×`;
+  syncDiameter();
+  syncOffsetControls();
+}
+
+const DISH_SCALE_DEFAULT = 70;
+
+function dishScalePct() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--dish-scale").trim();
+  const n = Number(raw);
+  if (Number.isFinite(n) && n > 0) return Math.round(n * 100);
+  return DISH_SCALE_DEFAULT;
+}
+
+function setDishScale(pct) {
+  const n = Math.min(100, Math.max(40, Number(pct) || DISH_SCALE_DEFAULT));
+  document.documentElement.style.setProperty("--dish-scale", String(n / 100));
+  if (kioskDiameter) kioskDiameter.value = String(n);
+  if (kioskDiameterRead) kioskDiameterRead.textContent = `${n}%`;
+  applyDishOffset(dishOffset.x, dishOffset.y, false);
+  stage.resize();
+}
+
+function syncDiameter() {
+  const n = dishScalePct();
+  if (kioskDiameter) kioskDiameter.value = String(n);
+  if (kioskDiameterRead) kioskDiameterRead.textContent = `${n}%`;
+}
+
+const OFFSET_KEY = "scope-kiosk-offset";
+const dishOffset = { x: 0, y: 0 };
+
+function formatOffset(n) {
+  return n > 0 ? `+${n}` : String(n);
+}
+
+function viewportBox() {
+  const main = document.querySelector("main");
+  const box = main?.getBoundingClientRect();
+  if (box && box.width > 0 && box.height > 0) return { w: box.width, h: box.height };
+  return { w: window.innerWidth, h: window.innerHeight };
+}
+
+function maxDishOffset() {
+  const { w, h } = viewportBox();
+  const dish = document.querySelector("#view")?.getBoundingClientRect().width || 0;
+  return {
+    x: Math.max(0, Math.floor((w - dish) / 2)),
+    y: Math.max(0, Math.floor((h - dish) / 2)),
+  };
+}
+
+function clampDishOffset(x, y) {
+  const max = maxDishOffset();
+  return {
+    x: Math.min(max.x, Math.max(-max.x, Math.round(Number(x) || 0))),
+    y: Math.min(max.y, Math.max(-max.y, Math.round(Number(y) || 0))),
+  };
+}
+
+function syncOffsetControls() {
+  const max = maxDishOffset();
+  if (kioskX) {
+    kioskX.min = String(-max.x);
+    kioskX.max = String(max.x);
+    kioskX.value = String(dishOffset.x);
+  }
+  if (kioskY) {
+    kioskY.min = String(-max.y);
+    kioskY.max = String(max.y);
+    kioskY.value = String(dishOffset.y);
+  }
+  if (kioskXRead) kioskXRead.textContent = formatOffset(dishOffset.x);
+  if (kioskYRead) kioskYRead.textContent = formatOffset(dishOffset.y);
+}
+
+function applyDishOffset(x, y, persist = true) {
+  const next = clampDishOffset(x, y);
+  dishOffset.x = next.x;
+  dishOffset.y = next.y;
+  const root = document.documentElement;
+  root.style.setProperty("--dish-x", `${next.x}px`);
+  root.style.setProperty("--dish-y", `${next.y}px`);
+  syncOffsetControls();
+  if (persist) {
+    try {
+      localStorage.setItem(OFFSET_KEY, JSON.stringify(next));
+    } catch {
+      // Private mode can block storage; the sliders still work for this visit.
+    }
+  }
+}
+
+function loadDishOffset() {
+  let x = 0;
+  let y = 0;
+  try {
+    const raw = JSON.parse(localStorage.getItem(OFFSET_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      x = raw.x;
+      y = raw.y;
+    }
+  } catch {
+    // Ignore a bad stored value and stay centred.
+  }
+  applyDishOffset(x, y, false);
 }
 
 function setAdmin(on) {
   if (!kioskAdmin) return;
   kioskAdmin.hidden = !on;
   kioskAdminHit?.setAttribute("aria-expanded", String(on));
+}
+
+function setStats(on) {
+  if (scopeHud) scopeHud.hidden = !on;
+  if (kioskStatsBtn) {
+    kioskStatsBtn.setAttribute("aria-pressed", String(on));
+    kioskStatsBtn.textContent = on ? "Hide stats" : "Show stats";
+  }
 }
 
 function isFullscreen() {
@@ -313,11 +439,6 @@ async function enterFullscreen() {
     else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   } catch {
     // Browser blocked it (needs a gesture, or iOS Safari).
-  }
-  try {
-    await screen.orientation?.lock("landscape");
-  } catch {
-    // Not supported, or already landscape.
   }
   syncFsClass();
   keepAwake();
@@ -358,6 +479,7 @@ function bindVisualViewport() {
       root.style.setProperty("--vv-w", `${Math.round(vv.width)}px`);
       root.style.setProperty("--vv-h", `${Math.round(vv.height)}px`);
     }
+    applyDishOffset(dishOffset.x, dishOffset.y, false);
     stage.resize();
   };
   apply();
@@ -394,9 +516,22 @@ kioskResetBtn?.addEventListener("click", () => start(def.id, true));
 kioskZoom?.addEventListener("input", () => {
   stage.setZoom(Number(kioskZoom.value));
   if (kioskZoomRead) kioskZoomRead.textContent = `${stage.zoom.toFixed(1)}×`;
+  paintLegend();
+});
+kioskDiameter?.addEventListener("input", () => {
+  setDishScale(kioskDiameter.value);
+});
+kioskX?.addEventListener("input", () => {
+  applyDishOffset(kioskX.value, dishOffset.y);
+  stage.resize();
+});
+kioskY?.addEventListener("input", () => {
+  applyDishOffset(dishOffset.x, kioskY.value);
+  stage.resize();
 });
 kioskAdminHit?.addEventListener("click", () => setAdmin(kioskAdmin?.hidden));
 kioskAdminDone?.addEventListener("click", () => setAdmin(false));
+kioskStatsBtn?.addEventListener("click", () => setStats(scopeHud?.hidden));
 kioskLookBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (!params || params.look === btn.dataset.look) return;
@@ -421,6 +556,7 @@ if (install) {
   keepAwake();
   bindFullscreen();
   bindVisualViewport();
+  loadDishOffset();
 }
 
 start(sceneFromHash());

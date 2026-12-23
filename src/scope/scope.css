@@ -332,24 +332,27 @@ main {
   }
 }
 
-/* --- Galaxy Note landscape kiosk (`/scope/?install=1`) ------------------- */
-/* Circle = short side of the viewport (the hood hole). Strip on the right. */
+/* --- Galaxy Note kiosk (`/scope/?install=1`) ---------------------------- */
+/* Circle is centred. Diameter defaults to 70% of the short side. */
 
 .kiosk,
 .kiosk-admin,
-.kiosk-admin-hit,
-.turn {
+.kiosk-admin-hit {
   display: none;
 }
 
 html.install {
   --wood: #16120e;
-  --strip: clamp(200px, 30vw, 36vw);
   --vv-x: 0px;
   --vv-y: 0px;
   --vv-w: 100svw;
   --vv-h: 100svh;
-  --dish: min(var(--vv-h), calc(var(--vv-w) - var(--strip)));
+  --dish-fit: min(var(--vv-h), var(--vv-w));
+  --dish-scale: 0.7;
+  --dish: calc(var(--dish-fit) * var(--dish-scale));
+  --dish-x: 0px;
+  --dish-y: 0px;
+  --ui-scale: min(1, calc(var(--dish) / 280px));
   overscroll-behavior: none;
   touch-action: manipulation;
 }
@@ -376,109 +379,209 @@ html.install .bar {
 
 html.install #view {
   position: absolute;
-  left: 0;
-  top: 50%;
+  left: calc(50% + var(--dish-x));
+  top: calc(50% + var(--dish-y));
   width: var(--dish);
   height: var(--dish);
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
   clip-path: circle(50% at 50% 50%);
   touch-action: none;
 }
 
 html.install .scale {
-  left: calc(var(--dish) / 2);
-  bottom: max(10px, calc((100dvh - var(--dish)) / 2 + 12px));
-  transform: translateX(-50%);
-  font-size: 11px;
+  left: calc(50% + var(--dish-x));
+  bottom: auto;
+  top: calc(50% + var(--dish-y) + var(--dish) * 0.32);
+  transform: translateX(-50%) scale(var(--ui-scale));
+  transform-origin: center top;
+  width: min(148px, calc(var(--dish) * 0.56));
+  align-items: center;
+  font-size: 9px;
+  gap: 2px;
+}
+
+html.install .scale-row {
+  width: 100%;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+}
+
+html.install #scale-label {
+  min-width: 4.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+html.install .scale-bar {
+  height: 2px;
+  max-width: 100%;
 }
 
 html.install .scope-hud {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: stretch;
+  gap: 8px;
   position: absolute;
-  left: calc(var(--dish) / 2);
-  top: max(10px, calc((100dvh - var(--dish)) / 2 + 14px));
-  transform: translateX(-50%);
+  left: calc(50% + var(--dish-x));
+  top: calc(50% + var(--dish-y) - var(--dish) * 0.39);
+  transform: translateX(-50%) scale(var(--ui-scale));
+  transform-origin: center top;
   z-index: 2;
   pointer-events: none;
+  max-width: calc(var(--dish) * 0.78);
+  padding: 3px 8px 4px;
+  background: rgba(16, 14, 12, 0.42);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html.install .scope-hud[hidden] {
+  display: none;
 }
 
 html.install .scope-title {
-  margin: 0;
-  color: var(--ink);
+  display: none;
+}
+
+html.install .scope-card {
+  padding: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html.install .scope-card-grid {
+  grid-template-columns: repeat(4, auto);
+  gap: 0 7px;
+}
+
+html.install .scope-card-grid--iron {
+  grid-template-columns: auto;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+html.install .scope-card-grid b {
   font-size: 11px;
+  line-height: 1.1;
+}
+
+html.install .scope-card-grid span {
+  font-size: 7px;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
 html.install .kiosk-phase {
   display: inline-block;
-  min-width: 5.2em;
-  margin: 0 0 0 2px;
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  min-width: 3.4em;
+  margin: 0;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-align: left;
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
 html.install .kiosk {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
+  justify-content: flex-start;
+  align-items: center;
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--strip);
+  left: calc(50% + var(--dish-x) - var(--dish) * 0.42);
+  top: calc(50% + var(--dish-y));
+  transform: translateY(-50%) scale(var(--ui-scale));
+  transform-origin: left center;
   z-index: 2;
-  padding: 12px 12px;
-  padding-top: max(48px, env(safe-area-inset-top));
-  padding-right: max(28px, env(safe-area-inset-right));
-  padding-bottom: max(36px, env(safe-area-inset-bottom));
-  background: var(--wood);
-}
-
-html.install.fs .kiosk,
-html.install:fullscreen .kiosk {
-  padding-top: max(12px, env(safe-area-inset-top));
-  padding-right: max(12px, env(safe-area-inset-right));
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(var(--dish) * 0.36);
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
 }
 
 html.install .kiosk-admin-hit {
-  display: block;
+  display: grid;
+  place-items: center;
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 6;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   margin: 0;
   padding: 0;
-  border: 0;
-  background: transparent;
-  opacity: 0.01;
+  border: 1px solid rgba(243, 239, 230, 0.42);
+  border-radius: 50%;
+  background: rgba(18, 16, 14, 0.72);
+  color: var(--ink);
+  opacity: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.install .kiosk-admin-hit:hover,
+html.install .kiosk-admin-hit:focus-visible,
+html.install .kiosk-admin-hit[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.kiosk-admin-mark,
+.kiosk-admin-mark::before,
+.kiosk-admin-mark::after {
+  display: block;
+  width: 12px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.kiosk-admin-mark {
+  position: relative;
+}
+
+.kiosk-admin-mark::before,
+.kiosk-admin-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.kiosk-admin-mark::before {
+  top: -4px;
+}
+
+.kiosk-admin-mark::after {
+  top: 4px;
 }
 
 html.install .kiosk-admin {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
   position: absolute;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(8px, env(safe-area-inset-bottom));
   z-index: 7;
-  width: min(280px, calc(var(--strip) - 16px));
-  padding: 12px;
+  width: min(248px, calc(100vw - 24px));
+  max-height: min(88dvh, 420px);
+  overflow: auto;
+  padding: 10px;
   background: rgba(18, 16, 14, 0.94);
   border: 1px solid var(--line);
 }
 
 html.install .kiosk-admin[hidden] {
   display: none;
+}
+
+html.install .kiosk-admin .kiosk-row:last-child {
+  position: sticky;
+  bottom: 0;
+  padding-top: 4px;
+  background: rgba(18, 16, 14, 0.94);
 }
 
 .kiosk-block {
@@ -489,14 +592,14 @@ html.install .kiosk-admin[hidden] {
 
 .kiosk-line {
   display: grid;
-  grid-template-columns: 3.4em 2.8em minmax(0, 1fr);
+  grid-template-columns: 5.2em 2.8em minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .kiosk-line input[type="range"] {
   width: 100%;
-  height: 28px;
+  height: 22px;
   margin: 0;
   accent-color: var(--accent);
 }
@@ -508,8 +611,8 @@ html.install .kiosk-admin[hidden] {
 }
 
 .kiosk-label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -538,13 +641,13 @@ html.install .kiosk-admin[hidden] {
 .kiosk button,
 .kiosk-admin button {
   flex: 1;
-  min-height: 44px;
+  min-height: 34px;
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--ink);
   background: rgba(243, 239, 230, 0.08);
   border: 1px solid var(--line);
-  padding: 8px 10px;
+  padding: 6px 8px;
   cursor: pointer;
   border-radius: 4px;
   -webkit-tap-highlight-color: transparent;
@@ -570,7 +673,7 @@ html.install .kiosk-admin[hidden] {
 }
 
 .kiosk-look button {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.2;
 }
 
@@ -581,21 +684,19 @@ html.install .kiosk-admin[hidden] {
 
 .kiosk-slider input[type="range"] {
   width: 100%;
-  height: 32px;
+  height: 22px;
   accent-color: var(--accent);
 }
 
 .kiosk-clock {
-  font-size: 14px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
-.kiosk button.kiosk-fs {
-  flex: 0 0 auto;
-  align-self: stretch;
-  min-height: 40px;
-  margin-top: 6px;
-  font-size: 13px;
+.kiosk-admin .kiosk-fs {
+  flex: 1;
+  min-height: 34px;
+  font-size: 12px;
 }
 
 @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -624,10 +725,17 @@ html.install .kiosk-admin[hidden] {
 .kiosk-legend {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 4px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 1px;
+  margin: 0;
+  padding: 3px 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 8px;
+  white-space: nowrap;
+  background: rgba(16, 14, 12, 0.45);
+  border: 1px solid var(--line);
 }
 
 .kiosk-legend[hidden] {
@@ -636,8 +744,8 @@ html.install .kiosk-admin[hidden] {
 
 .kiosk-legend i {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   margin-right: 4px;
   border-radius: 50%;
   vertical-align: middle;
@@ -649,25 +757,4 @@ html.install .kiosk-admin[hidden] {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.turn {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  margin: 0;
-  align-items: center;
-  justify-content: center;
-  background: #16120e;
-  color: var(--ink);
-  font-size: 22px;
-  letter-spacing: 0.06em;
-  text-align: center;
-  padding: 24px;
-}
-
-@media (orientation: portrait) {
-  html.install .turn {
-    display: flex;
-  }
 }

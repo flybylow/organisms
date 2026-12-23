@@ -7,11 +7,11 @@ Open it with `npm run dev` → http://localhost:5174/scope/ (or `/scope/#scene=c
 
 ## Installation kiosk
 
-Petri-table first build: a Galaxy Note in landscape under a circular hood, colony running on `/scope/`.
+Petri-table first build: a Galaxy Note under a circular hood, colony running on `/scope/`. The page does not lock orientation.
 
 - URL: `/scope/?install=1` (also honours `#install=1`). Desktop `/scope/` is unchanged without the flag.
-- Layout: perfect circle on the **left**, diameter = the short side of the **visible** viewport (the physical ~60–70 mm hole sits over this). Wood-dark mask around it. On-screen controls in a **right strip**: one-line **Zoom** and **Time** sliders, then the colour legend and a **Full screen** control. **Shewanella colony** sits over a stats card (total = run + still, then age in days); **Resources** is a second card for iron. The scale stays at the bottom with a small phase label beside it. Pause, reset, look, and seed sit in a hidden **admin** sheet (bottom-right tap, **Table** to give the floor back). Install look defaults to **Wild Cultures**, cells coloured by state.
-- Auto-runs. Uses the Screen Wake Lock API when the browser allows it. **Full screen** hides the browser toolbar and bottom bar (Chrome / Android). The dish is sized to the visual viewport so Zoom is not under the menu icon. Add to Home screen for a standalone app with no chrome.
+- Layout: perfect circle **centred**, default diameter **70%** of the short side of the **visible** viewport. Wood-dark mask around it. The compact stats bar (total, run, still, age, iron) is **hidden by default**; **Show stats** / **Hide stats** in admin brings it back inside the top of the circle. The scale sits at the bottom centre of the circle in a fixed-width slot, with the micrometre label and phase name centred under the bar. The colour legend is a compact vertical list on the left, centred vertically, and hidden until zoom is **3×** or more. A small visible admin mark sits in the bottom-right corner. **Zoom**, **Time**, **Diameter**, **X**, **Y**, pause, reset, look, seed, stats, and full screen sit in the **admin** sheet (**Hide** closes it). **X** and **Y** nudge the circle in pixels from centre so it can sit in the hood; the last values stay after reload. Install look defaults to **Wild Cultures**, cells coloured by state.
+- Auto-runs. Uses the Screen Wake Lock API when the browser allows it. **Full screen** hides the browser toolbar and bottom bar (Chrome / Android). The dish is sized to the visual viewport. Add to Home screen for a standalone app with no chrome.
 - No Organisms link, How it works, or scene menu. Clay / ESP32 controls are v2 — not in this page.
 
 On the Note, open https://wildcultures.vercel.app/scope/?install=1 in Chrome, tap **Full screen**, or Add to Home screen. Confirm the exact model in Settings → About phone before cutting the hood.
