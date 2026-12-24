@@ -38,10 +38,11 @@ export default defineConfig({
   plugins: [serveModels()],
   build: {
     rollupOptions: {
-      // two pages: the organism viewer (/) and the microscope scenes (/scope/)
+      // organism viewer (/), microscope (/scope/), vertebra ring lab (/ring/)
       input: {
         main: path.resolve("index.html"),
         scope: path.resolve("scope/index.html"),
+        ring: path.resolve("ring/index.html"),
       },
     },
   },

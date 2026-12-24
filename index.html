@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Shewanella · Organisms</title>
+    <script>
+      if (/[?&#]install=1(?:&|$)/.test(location.search + "&" + location.hash)) {
+        document.documentElement.classList.add("install");
+      }
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -82,6 +87,16 @@
         <p id="hair">Comparing with a head hair…</p>
       </aside>
 
+      <div class="zoom-read" id="zoom-read" aria-live="polite">
+        <span class="zoom-times" id="zoom-times">0</span>
+        <span class="zoom-caption" id="zoom-caption">minimum zoom</span>
+      </div>
+
+      <div class="install-id" id="install-id" hidden>
+        <span class="install-kind" id="install-kind">cell</span>
+        <span class="install-name" id="install-name">Shewanella</span>
+      </div>
+
       <div class="scale" id="scale" hidden>
         <span class="bar" id="scale-bar"></span>
         <span id="scale-label">1 nm</span>
@@ -90,7 +105,8 @@
       <nav class="view-switch" aria-label="View">
         <a href="/" aria-current="page">Organisms</a>
         <a href="/scope/">Microscope</a>
-        <a href="/scope/?install=1">Installation</a>
+        <a href="/ring/">Ring</a>
+        <a href="/?install=1">Installation</a>
       </nav>
 
       <div class="corner">

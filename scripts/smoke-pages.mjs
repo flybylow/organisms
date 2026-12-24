@@ -37,6 +37,25 @@ async function checkViewer(page) {
   await visible(page, "#hair-panel");
   await visible(page, "#scale-ladder");
   await visible(page, ".view-switch");
+  await visible(page, "#zoom-read");
+  await page.waitForFunction(
+    () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
+    { timeout: 45000 },
+  );
+  const startTimes = (await page.locator("#zoom-times").textContent())?.trim();
+  if (startTimes !== "0") fail(`viewer should start at hair marker 0, got ${startTimes}`);
+  const startCaption = ((await page.locator("#zoom-caption").textContent()) || "").trim().toLowerCase();
+  if (startCaption !== "minimum zoom") fail(`viewer should start at minimum zoom, caption is ${startCaption}`);
+  await page.waitForFunction(
+    () => document.querySelector("#zoom-times")?.textContent?.trim() === "28",
+    { timeout: 10000 },
+  );
+  await hidden(page, "#hair-panel");
+  const cellCaption = ((await page.locator("#zoom-caption").textContent()) || "").trim().toLowerCase();
+  if (cellCaption !== "zoom") fail(`cell view should say zoom, caption is ${cellCaption}`);
+  await visible(page, ".part-mark");
+  const partLabels = (await page.locator(".part-mark").allTextContents()).join(" ");
+  if (!/MtrCAB/.test(partLabels) || !/OmcA/.test(partLabels)) fail(`cell view should show part labels, got ${partLabels}`);
   const hairLabel = (await page.locator("#hair-link-label").textContent())?.trim();
   if (hairLabel !== "Back") fail(`viewer should start on the hair view, hair link is ${hairLabel}`);
   const ladder = (await page.locator("#scale-ladder").textContent()) || "";
@@ -64,11 +83,17 @@ async function checkViewer(page) {
   const next = (await page.locator("#chapter-jump-current").textContent())?.trim();
   if (next !== "Geobacter") fail(`organism next should be Geobacter, got ${next}`);
   await page.locator(".part-card").first().click();
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => /OmcS/i.test(document.title), { timeout: 10000 });
   if (!/OmcS/i.test(await page.title())) fail(`expected OmcS after part click, got ${await page.title()}`);
   await page.waitForFunction(
     () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
     { timeout: 45000 },
+  );
+  const continued = Number((await page.locator("#zoom-times").textContent()) || "0");
+  if (!(continued >= 20)) fail(`part zoom should continue from the previous zoom, got ${continued}`);
+  await page.waitForFunction(
+    () => /nm|Å/.test(document.querySelector("#scale-label")?.textContent || ""),
+    { timeout: 15000 },
   );
   const partScale = (await page.locator("#scale-label").textContent()) || "";
   if (!/nm|Å/.test(partScale)) fail(`part click should zoom into the part, scale is ${partScale}`);
@@ -105,12 +130,51 @@ async function checkScope(page) {
   await page.locator("#kiosk-admin-done").click();
   await hidden(page, "#kiosk-admin");
   await page.locator('.view-switch a[data-view="install"]').click();
-  await page.waitForURL((url) => url.searchParams.get("install") === "1");
-  if (!(await page.locator("html.install").count())) fail("Installation switch should open the kiosk");
-  await page.locator('.view-switch a[data-view="scope"]').click();
+  await page.waitForURL((url) => url.pathname === "/" && url.searchParams.get("install") === "1");
+  if (!(await page.locator("html.install").count())) fail("Installation switch should open the zoom installation");
+  await visible(page, "#zoom-read");
+  await page.locator('.view-switch a[href="/scope/"]').click();
   await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/scope" && url.searchParams.get("install") !== "1");
   if (await page.locator("html.install").count()) fail("Microscope switch should leave installation");
   await visible(page, ".lead");
+}
+
+async function checkZoomInstall(page) {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${BASE}/?install=1`, { waitUntil: "networkidle" });
+  if (!(await page.locator("html.install").count())) fail("/?install=1 missing html.install");
+  await visible(page, "#view");
+  await visible(page, "#zoom-read");
+  await hidden(page, ".fact");
+  await visible(page, "#install-id");
+  const installKind = ((await page.locator("#install-kind").textContent()) || "").trim().toLowerCase();
+  const installName = ((await page.locator("#install-name").textContent()) || "").trim();
+  if (installKind !== "cell") fail(`installation should say cell, got ${installKind}`);
+  if (installName !== "Shewanella") fail(`installation should name Shewanella, got ${installName}`);
+  await page.waitForFunction(
+    () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
+    { timeout: 45000 },
+  );
+  await visible(page, "#scale-ladder");
+  await page.waitForFunction(
+    () => ![...document.querySelectorAll("#scale-ladder .scale-size")].some((el) => (el.textContent || "").includes("…")),
+    { timeout: 45000 },
+  );
+  const names = await page.locator("#scale-ladder .scale-name").allTextContents();
+  if (names[0] !== "Hair") fail(`installation scale should start with Hair on top, got ${names[0]}`);
+  if (names[names.length - 1] !== "OmcA") fail(`installation scale should end with the smallest part, got ${names[names.length - 1]}`);
+  const box = await page.locator("#view").boundingBox();
+  if (!box) fail("zoom install canvas has no box");
+  if (Math.abs(box.width - box.height) > 2) fail(`zoom install canvas is not square: ${box.width}×${box.height}`);
+}
+
+async function checkRing(page) {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${BASE}/ring/`, { waitUntil: "networkidle" });
+  await visible(page, "#view");
+  await visible(page, "#photo img");
+  await visible(page, "#n");
+  await visible(page, ".view-switch");
 }
 
 async function checkInstall(page) {
@@ -212,7 +276,9 @@ try {
   await checkViewer(page);
   await checkScope(page);
   await checkInstall(page);
-  console.log("smoke-pages: / , /scope/ and /scope/?install=1 ok");
+  await checkZoomInstall(page);
+  await checkRing(page);
+  console.log("smoke-pages: / , /scope/ , /scope/?install=1, /?install=1 and /ring/ ok");
 } finally {
   await browser.close();
 }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ring · Organisms</title>
+    <link rel="stylesheet" href="/src/ring/ring.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="view" aria-label="Ring of interlocking knuckles"></canvas>
+
+      <figure class="photo" id="photo">
+        <img src="/ref/7cgo.png" alt="7CGO bacterial flagellar motor, NIH 16386" />
+        <figcaption>7CGO / NIH 16386 — the printed skin is this form, not a clay wrap.</figcaption>
+      </figure>
+
+      <header class="lead">
+        <p class="kicker">Mini experiment</p>
+        <h1>Ring</h1>
+        <p class="blurb">
+          Two PLA prints. A light skeleton that locks into a circle, and a skin from
+          the 7CGO scan that fits over it and hides it. Clay later — it shrinks, so
+          that layer will be built in, not clipped on.
+        </p>
+      </header>
+
+      <aside class="panel" aria-label="Parts">
+        <div class="look" role="group" aria-label="Layer">
+          <button type="button" id="look-skeleton" aria-pressed="false">Skeleton</button>
+          <button type="button" id="look-both" aria-pressed="true">Both</button>
+          <button type="button" id="look-skin" aria-pressed="false">Skin</button>
+        </div>
+        <label>
+          <span>Around <em id="n-read">16</em></span>
+          <input id="n" type="range" min="12" max="24" step="1" value="16" />
+        </label>
+        <label>
+          <span>Nest <em id="nest-read">0.28</em></span>
+          <input id="nest" type="range" min="0.08" max="0.45" step="0.01" value="0.28" />
+        </label>
+      </aside>
+
+      <nav class="view-switch" aria-label="View">
+        <a href="/">Organisms</a>
+        <a href="/scope/">Microscope</a>
+        <a href="/ring/" aria-current="page">Ring</a>
+      </nav>
+    </main>
+    <script type="module" src="/src/ring/main.js"></script>
+  </body>
+</html>
