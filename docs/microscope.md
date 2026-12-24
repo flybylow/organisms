@@ -9,14 +9,15 @@ Open it with `npm run dev` → http://localhost:5174/scope/ (or `/scope/#scene=c
 
 Petri-table first build: a Galaxy Note under a circular hood, colony running on `/scope/`. The page does not lock orientation.
 
-- URL: `/scope/?install=1` (also honours `#install=1`). Desktop `/scope/` is unchanged without the flag.
-- Layout: perfect circle **centred**, default diameter **70%** of the short side of the **visible** viewport. Wood-dark mask around it. The compact stats bar (total, run, still, age, iron) is **hidden by default**; **Show stats** / **Hide stats** in admin brings it back inside the top of the circle. The scale sits at the bottom centre of the circle in a fixed-width slot, with the micrometre label and phase name centred under the bar. The colour legend is a compact vertical list on the left, centred vertically, and hidden until zoom is **3×** or more. A small visible admin mark sits in the bottom-right corner. **Zoom**, **Time**, **Diameter**, **X**, **Y**, pause, reset, look, seed, stats, and full screen sit in the **admin** sheet (**Hide** closes it). **X** and **Y** nudge the circle in pixels from centre so it can sit in the hood; the last values stay after reload. Install look defaults to **Wild Cultures**, cells coloured by state.
+- URL: `/scope/?install=1` (also honours `#install=1`). Desktop `/scope/` keeps the sandbox layout without the flag.
+- Layout: perfect circle **centred**, default diameter **70%** of the short side of the **visible** viewport. Wood-dark mask around it. The compact stats bar (total, run, still, age, iron) is **hidden by default**; **Show stats** / **Hide stats** in admin brings it back inside the top of the circle. The scale sits at the bottom centre of the circle in a fixed-width slot, with the micrometre label and phase name centred under the bar. The colour legend is a compact vertical list on the left, centred vertically, and hidden until zoom is **3×** or more. A small visible admin mark sits in the bottom-right corner. **Zoom**, **Time**, **Diameter**, **X**, **Y**, pause, reset, look, seed, stats, full screen, and the Microscope / Installation switch sit in the **admin** sheet (**Hide** closes it). The same admin sheet opens from **Admin** on desktop `/scope/`. **X** and **Y** nudge the circle in pixels from centre so it can sit in the hood; the last values stay after reload. Install look defaults to **Wild Cultures**, cells coloured by state.
+- The view switch opens **Organisms**, **Microscope**, or **Installation** from every page.
 - Auto-runs. Uses the Screen Wake Lock API when the browser allows it. **Full screen** hides the browser toolbar and bottom bar (Chrome / Android). The dish is sized to the visual viewport. Add to Home screen for a standalone app with no chrome.
-- No Organisms link, How it works, or scene menu. Clay / ESP32 controls are v2 — not in this page.
+- How it works and the scene menu stay off the kiosk. The view switch can still open Organisms, Microscope, or Installation. Clay / ESP32 controls are v2 — not in this page.
 
 On the Note, open https://wildcultures.vercel.app/scope/?install=1 in Chrome, tap **Full screen**, or Add to Home screen. Confirm the exact model in Settings → About phone before cutting the hood.
 
-**Every edit:** `npm test` (Playwright smoke) must still pass `/` and `/scope/` without the flag. Kiosk CSS and chrome are gated on `html.install` only — do not change the default layout, camera square, or hide the scene panel except under that class.
+**Every edit:** `npm test` (Playwright smoke) must still pass `/` and `/scope/` without the flag. Kiosk circle, mask, and hidden sandbox chrome stay gated on `html.install`. Desktop `/scope/` keeps the scene panel, and it now shares the admin sheet and the view switch.
 
 ## Colony cycle (`?install=1` only)
 

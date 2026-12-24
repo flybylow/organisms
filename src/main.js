@@ -51,7 +51,11 @@ const chapterCurrent = document.querySelector("#chapter-jump-current");
 const chapterMenu = document.querySelector("#chapter-jump-menu");
 const partsEl = document.querySelector("#parts");
 const partsCardsEl = document.querySelector("#parts-cards");
+const scaleLadderEl = document.querySelector("#scale-ladder");
 let partMarks = [];
+const sizeUmByUrl = new Map();
+let zoomCrossing = false;
+let loadFit = "start";
 
 const CHAPTERS = catalog.chapters;
 const MODELS = CHAPTERS.flatMap((chapter, chapterIndex) =>
@@ -80,8 +84,133 @@ function organismIndexOf(model) {
   return ORGANISMS.findIndex((chapter) => chapter.id === model.chapterId);
 }
 
+function knownSizeUm(model) {
+  if (model.typicalLongestUm) return model.typicalLongestUm;
+  return sizeUmByUrl.get(model.url) ?? null;
+}
+
+function formatLadderSize(um) {
+  if (!(um > 0)) return "…";
+  if (um >= 1) return `~${um >= 10 ? um.toFixed(0) : um.toFixed(1)} µm`;
+  const nm = um * 1000;
+  return `~${nm < 10 ? nm.toFixed(1) : Math.round(nm)} nm`;
+}
+
+function formatLadderTimes(um) {
+  if (!(um > 0)) return "";
+  const times = HAIR_DIAMETER_UM / um;
+  if (times < 1) {
+    const wider = 1 / times;
+    const shown = wider >= 10 ? Math.round(wider) : wider.toFixed(1);
+    return `${shown}× hair`;
+  }
+  if (times < 1.5) return "hair";
+  const shown = times >= 10 ? Math.round(times) : times.toFixed(1);
+  return `${shown}×`;
+}
+
+function objectUm() {
+  return modelLongestA / ANGSTROM_PER_UM;
+}
+
+function biggerThanHair(um = objectUm()) {
+  return um > HAIR_DIAMETER_UM;
+}
+
+function hairIsStart() {
+  const whole = chapterLadder()[0];
+  const um = whole?.sizeUm ?? (whole?.index === modelIndex ? objectUm() : null);
+  if (um == null) return !biggerThanHair();
+  return !biggerThanHair(um);
+}
+
+function framedClose() {
+  if (viewMode === "hair") return camera.position.length() <= hairCloseDistance * 1.08;
+  return camera.position.length() <= minDistance * 1.08;
+}
+
+function framedFar() {
+  if (viewMode === "hair") return camera.position.length() >= hairFrameDistance * 0.98;
+  return camera.position.length() >= maxDistance * 0.92;
+}
+
+function chapterLadder(model = currentModel) {
+  const chapterModels = MODELS.filter((entry) => entry.chapterIndex === model.chapterIndex);
+  const whole = chapterModels.find((entry) => entry.stepIndex === 0) ?? chapterModels[0];
+  const rest = chapterModels
+    .filter((entry) => entry !== whole)
+    .slice()
+    .sort((a, b) => {
+      const sizeA = knownSizeUm(a);
+      const sizeB = knownSizeUm(b);
+      if (sizeA == null && sizeB == null) return a.stepIndex - b.stepIndex;
+      if (sizeA == null) return 1;
+      if (sizeB == null) return -1;
+      return sizeB - sizeA;
+    });
+  return [whole, ...rest].map((entry) => ({
+    model: entry,
+    index: MODELS.indexOf(entry),
+    sizeUm: knownSizeUm(entry),
+  }));
+}
+
 function partsOf(model) {
-  return MODELS.filter((entry) => entry.chapterIndex === model.chapterIndex && entry.stepIndex > 0);
+  return chapterLadder(model)
+    .slice(1)
+    .map((entry) => entry.model);
+}
+
+function measureLongestA(root, model) {
+  root.updateMatrixWorld(true);
+  let box = new THREE.Box3().setFromObject(root);
+  let size = box.getSize(new THREE.Vector3());
+  if (model.units === "micrometre") return Math.max(size.x, size.y, size.z) * ANGSTROM_PER_UM;
+  if (model.typicalLongestUm) return model.typicalLongestUm * ANGSTROM_PER_UM;
+  return Math.max(size.x, size.y, size.z);
+}
+
+function prefetchChapterSizes() {
+  const chapterIndex = currentModel.chapterIndex;
+  for (const model of MODELS) {
+    if (model.chapterIndex !== chapterIndex || knownSizeUm(model) != null) continue;
+    loader.load(model.url, (gltf) => {
+      sizeUmByUrl.set(model.url, measureLongestA(gltf.scene, model) / ANGSTROM_PER_UM);
+      if (currentModel.chapterIndex === chapterIndex) {
+        updatePartsNav();
+        updateScaleLadder();
+      }
+    });
+  }
+}
+
+function updateScaleLadder() {
+  if (!scaleLadderEl) return;
+  const rows = [];
+  const hair = document.createElement("li");
+  const hairBtn = document.createElement("button");
+  hairBtn.type = "button";
+  hairBtn.dataset.rung = "hair";
+  const hairStart = hairIsStart();
+  hairBtn.setAttribute("aria-current", viewMode === "hair" && !framedClose() ? "true" : "false");
+  hairBtn.innerHTML = `<span class="scale-name">Hair</span><span class="scale-size">~${HAIR_DIAMETER_UM} µm</span><span class="scale-times">${hairStart ? "start" : ""}</span>`;
+  hairBtn.addEventListener("click", () => setView("hair", "hair"));
+  hair.append(hairBtn);
+  rows.push(hair);
+  for (const rung of chapterLadder()) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.modelIndex = String(rung.index);
+    const current = rung.index === modelIndex && (viewMode !== "hair" || framedClose());
+    const startMark = !hairStart && rung.model.stepIndex === 0 ? "start" : formatLadderTimes(rung.sizeUm);
+    button.setAttribute("aria-current", current ? "true" : "false");
+    button.innerHTML = `<span class="scale-name">${rung.model.title}</span><span class="scale-size">${formatLadderSize(rung.sizeUm)}</span><span class="scale-times">${startMark}</span>`;
+    button.addEventListener("click", () => zoomIntoModel(rung.index));
+    item.append(button);
+    rows.push(item);
+  }
+  scaleLadderEl.replaceChildren(...rows);
 }
 
 function showOrganism(delta) {
@@ -89,7 +218,7 @@ function showOrganism(delta) {
   const from = here < 0 ? 0 : here;
   const next = ORGANISMS[(from + delta + ORGANISMS.length) % ORGANISMS.length];
   const start = CHAPTER_STARTS[CHAPTERS.indexOf(next)];
-  if (start >= 0) showModel(start);
+  if (start >= 0) showModel(start, { fit: "start" });
 }
 
 for (const [chapterIndex, chapter] of CHAPTERS.entries()) {
@@ -101,7 +230,7 @@ for (const [chapterIndex, chapter] of CHAPTERS.entries()) {
     event.stopPropagation();
     closeChapterMenu();
     const target = Number(item.dataset.modelIndex);
-    if (Number.isFinite(target) && target >= 0) showModel(target);
+    if (Number.isFinite(target) && target >= 0) showModel(target, { fit: "start" });
   });
   chapterMenu.append(item);
 }
@@ -156,7 +285,7 @@ function updatePartsNav() {
     label.className = "part-card-label";
     label.textContent = part.title;
     card.append(shot, label);
-    card.addEventListener("click", () => showModel(MODELS.indexOf(part)));
+    card.addEventListener("click", () => zoomIntoModel(MODELS.indexOf(part)));
     partsCardsEl.append(card);
   }
 }
@@ -193,6 +322,7 @@ function updateTitleHeader() {
   if (proxyOrganism) organismEl.innerHTML = `<em>${currentModel.organism}</em>`;
   closeChapterMenu();
   updatePartsNav();
+  updateScaleLadder();
 }
 
 let modelIndex = 0;
@@ -411,7 +541,7 @@ function stepAutoZoom(now) {
   if (t >= 1) stopAutoZoom();
 }
 
-function setView(mode) {
+function setView(mode, fit = "hair") {
   stopAutoZoom();
   viewMode = mode;
   const hair = mode === "hair";
@@ -446,13 +576,17 @@ function setView(mode) {
   if (hair) {
     hairFrameDistance = camera.position.length();
     hairCloseDistance = closeHairDistance();
+    if (fit === "close") {
+      camera.position.setLength(hairCloseDistance);
+      camera.lookAt(0, 0, 0);
+    }
   }
   syncClip();
   updateScaleBar();
   updateMarker();
   updateHairLabel();
   updateGuideFade();
-  if (hair) startAutoZoom();
+  updateScaleLadder();
 }
 
 function updateGuideFade() {
@@ -653,6 +787,7 @@ function prepare(root) {
   modelLongestA = currentModel.typicalLongestUm
     ? currentModel.typicalLongestUm * ANGSTROM_PER_UM
     : Math.max(size.x, size.y, size.z);
+  sizeUmByUrl.set(currentModel.url, modelLongestA / ANGSTROM_PER_UM);
   const note = formatScaleNote(size);
   scaleNoteEl.textContent = note;
   scaleNoteEl.title = formatSize(size);
@@ -722,10 +857,81 @@ function stepAutoSpin(now) {
   protein.quaternion.premultiply(yaw);
 }
 
+function nextOrganismStart() {
+  const here = organismIndexOf(currentModel);
+  if (here < 0) return CHAPTER_STARTS[0] ?? -1;
+  const next = ORGANISMS[(here + 1) % ORGANISMS.length];
+  return CHAPTER_STARTS[CHAPTERS.indexOf(next)] ?? -1;
+}
+
+function zoomIntoModel(index) {
+  if (index < 0) return;
+  if (index === modelIndex) {
+    if (biggerThanHair()) setView("full");
+    else setView("hair", "close");
+    return;
+  }
+  showModel(index, { fit: "close" });
+}
+
+function applyLoadedView() {
+  if (loadFit === "close") {
+    if (biggerThanHair()) setView("full");
+    else setView("hair", "close");
+    return;
+  }
+  if (loadFit === "object" || (loadFit === "start" && biggerThanHair())) {
+    setView("full");
+    return;
+  }
+  setView("hair", "hair");
+}
+
+function enterScale(index, fit) {
+  if (index < 0 || zoomCrossing) return;
+  zoomCrossing = true;
+  showModel(index, { fit });
+}
+
+function maybeCrossScale(zoomingIn) {
+  if (zoomCrossing || !modelRadius) return false;
+  const ladder = chapterLadder();
+  const here = ladder.findIndex((entry) => entry.index === modelIndex);
+  if (here < 0) return false;
+  if (zoomingIn && framedClose()) {
+    if (here < ladder.length - 1) {
+      enterScale(ladder[here + 1].index, "close");
+      return true;
+    }
+    const next = nextOrganismStart();
+    if (next >= 0) {
+      enterScale(next, "start");
+      return true;
+    }
+  }
+  if (!zoomingIn && here > 0 && framedFar()) {
+    enterScale(ladder[here - 1].index, "close");
+    return true;
+  }
+  if (!zoomingIn && here === 0 && viewMode !== "hair" && framedFar() && hairIsStart()) {
+    setView("hair", "hair");
+    return true;
+  }
+  return false;
+}
+
 function zoomBy(factor) {
   stopAutoZoom();
-  const distance = THREE.MathUtils.clamp(
-    camera.position.length() * factor,
+  const zoomingIn = factor < 1;
+  if (zoomingIn && framedClose()) {
+    if (maybeCrossScale(true)) return;
+  }
+  let distance = camera.position.length() * factor;
+  if (viewMode === "hair" && zoomingIn && camera.position.length() > hairCloseDistance && distance < hairCloseDistance) {
+    distance = hairCloseDistance;
+  }
+  distance = THREE.MathUtils.clamp(
+    distance,
     minDistance,
     maxDistance,
   );
@@ -734,6 +940,8 @@ function zoomBy(factor) {
   syncClip();
   updateScaleBar();
   updateMarker();
+  if (!zoomingIn) maybeCrossScale(false);
+  updateScaleLadder();
 }
 
 canvas.addEventListener("pointerdown", (event) => {
@@ -773,7 +981,7 @@ canvas.addEventListener(
 
 zoomIn.addEventListener("click", () => zoomBy(0.82));
 zoomOut.addEventListener("click", () => zoomBy(1.22));
-hairLink.addEventListener("click", () => setView(viewMode === "hair" ? "full" : "hair"));
+hairLink.addEventListener("click", () => setView(viewMode === "hair" ? "full" : "hair", "hair"));
 
 function clearPartMarks() {
   partMarks = [];
@@ -798,7 +1006,7 @@ function addPartMarks(root) {
       const target = MODELS.findIndex(
         (model) => model.chapterIndex === currentModel.chapterIndex && model.title === mark.title,
       );
-      if (target >= 0) showModel(target);
+      if (target >= 0) zoomIntoModel(target);
     });
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
     const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -894,9 +1102,10 @@ function fillMoreInfo() {
   moreCopy.innerHTML = currentModel.notes.map((note) => `<p>${note}</p>`).join("");
 }
 
-function showModel(index) {
+function showModel(index, options = {}) {
   modelIndex = (index + MODELS.length) % MODELS.length;
   currentModel = MODELS[modelIndex];
+  loadFit = options.fit ?? "start";
   updateTitleHeader();
   const hash = new URLSearchParams();
   hash.set("chapter", currentModel.chapterId);
@@ -929,12 +1138,15 @@ function showModel(index) {
       prepare(gltf.scene);
       addPartMarks(gltf.scene);
       protein.add(gltf.scene);
-      setView("full");
+      applyLoadedView();
+      prefetchChapterSizes();
+      zoomCrossing = false;
     },
     undefined,
     (error) => {
       scaleNoteEl.textContent = "The model failed to load.";
       factSizeEl.textContent = "The model failed to load.";
+      zoomCrossing = false;
       console.error(error);
     },
   );
@@ -949,18 +1161,19 @@ function startFromHash() {
   const chapterId = params.get("chapter");
   const step = Number(params.get("step"));
   const chapterIndex = CHAPTERS.findIndex((chapter) => chapter.id === chapterId);
-  if (chapterIndex < 0) return 0;
+  if (chapterIndex < 0) return { index: 0, fit: "start" };
   const start = CHAPTER_STARTS[chapterIndex];
   const steps = CHAPTERS[chapterIndex].steps.length;
   const offset = Number.isFinite(step) ? Math.min(Math.max(0, step), steps - 1) : 0;
-  return start + offset;
+  return { index: start + offset, fit: offset > 0 ? "close" : "start" };
 }
 
-showModel(startFromHash());
+const boot = startFromHash();
+showModel(boot.index, { fit: boot.fit });
 tryOpenRefFromHash();
 window.addEventListener("hashchange", () => {
   const target = startFromHash();
-  if (target !== modelIndex) showModel(target);
+  if (target.index !== modelIndex) showModel(target.index, { fit: target.fit });
   else tryOpenRefFromHash();
 });
 

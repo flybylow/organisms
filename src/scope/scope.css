@@ -335,10 +335,64 @@ main {
 /* --- Galaxy Note kiosk (`/scope/?install=1`) ---------------------------- */
 /* Circle is centred. Diameter defaults to 70% of the short side. */
 
-.kiosk,
-.kiosk-admin,
+.kiosk {
+  display: none;
+}
+
+.kiosk-admin .install-only,
+.install-only {
+  display: none;
+}
+
+.view-switch {
+  position: absolute;
+  top: 20px;
+  right: 300px;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(18, 16, 14, 0.62);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.view-switch a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 6px 8px;
+}
+
+.view-switch a[aria-current="page"] {
+  color: var(--ink);
+  background: rgba(243, 239, 230, 0.1);
+}
+
 .kiosk-admin-hit {
   display: none;
+}
+
+.kiosk-admin {
+  display: none;
+}
+
+.kiosk-admin:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 7;
+  width: min(248px, calc(100vw - 24px));
+  max-height: min(88dvh, 420px);
+  overflow: auto;
+  padding: 10px;
+  background: rgba(18, 16, 14, 0.94);
+  border: 1px solid var(--line);
 }
 
 html.install {
@@ -375,6 +429,19 @@ html.install .lead,
 html.install .panel,
 html.install .bar {
   display: none;
+}
+
+html.install .view-switch {
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  transform: scale(var(--ui-scale));
+  transform-origin: top right;
+}
+
+@media (max-width: 760px) {
+  .view-switch {
+    right: 20px;
+  }
 }
 
 html.install #view {
@@ -557,24 +624,9 @@ html.install .kiosk-admin-hit[aria-expanded="true"] {
   top: 4px;
 }
 
-html.install .kiosk-admin {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  position: absolute;
+html.install .kiosk-admin:not([hidden]) {
   right: max(8px, env(safe-area-inset-right));
   bottom: max(8px, env(safe-area-inset-bottom));
-  z-index: 7;
-  width: min(248px, calc(100vw - 24px));
-  max-height: min(88dvh, 420px);
-  overflow: auto;
-  padding: 10px;
-  background: rgba(18, 16, 14, 0.94);
-  border: 1px solid var(--line);
-}
-
-html.install .kiosk-admin[hidden] {
-  display: none;
 }
 
 html.install .kiosk-admin .kiosk-row:last-child {
@@ -595,6 +647,14 @@ html.install .kiosk-admin .kiosk-row:last-child {
   grid-template-columns: 5.2em 2.8em minmax(0, 1fr);
   align-items: center;
   gap: 6px;
+}
+
+html.install .kiosk-admin .install-only {
+  display: revert;
+}
+
+html.install .kiosk-admin label.install-only {
+  display: grid;
 }
 
 .kiosk-line input[type="range"] {

@@ -17,7 +17,8 @@ Use this before comparing **live** vs **local** or cutting board footage.
 | Chapter dropdown | Jump to any chapter’s whole cell |
 | `n / 5` | Which **organism** (five chapters, excluding “Also”) |
 | ← → | Previous / next **organism**, not step |
-| Parts cards | Whole cell + each part for that organism |
+| Scale list and parts cards | Hair, whole cell, then parts from large to small. Zoom and part clicks follow that order. |
+| View switch | Organisms, Microscope, Installation |
 | Media | External refs (microscopy, film, links) for current step |
 
 ## Wild Cultures board (separate repo)

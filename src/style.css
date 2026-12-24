@@ -288,6 +288,52 @@ h1[hidden] {
   margin-bottom: 6px;
 }
 
+.scale-ladder {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.scale-ladder button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 11px/1.3 "Avenir Next", "Segoe UI", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scale-ladder button:hover,
+.scale-ladder button:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.scale-ladder button[aria-current="true"] {
+  color: var(--accent);
+}
+
+.scale-ladder .scale-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scale-ladder .scale-size,
+.scale-ladder .scale-times {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .parts-cards {
   display: flex;
   gap: 6px;
@@ -783,6 +829,33 @@ body.media-overlay-open #view {
   border-radius: 50%;
 }
 
+.view-switch {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 3;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(18, 16, 14, 0.62);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.view-switch a {
+  color: var(--muted);
+  text-decoration: none;
+  font: 11px/1 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  padding: 6px 8px;
+}
+
+.view-switch a[aria-current="page"] {
+  color: var(--ink);
+  background: rgba(243, 239, 230, 0.1);
+}
+
 .corner {
   position: absolute;
   right: 20px;
@@ -1014,6 +1087,11 @@ body.media-overlay-open #view {
   .corner {
     right: 12px;
     bottom: 12px;
+  }
+
+  .view-switch {
+    top: 12px;
+    right: 12px;
   }
 
   .source-more {

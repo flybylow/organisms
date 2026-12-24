@@ -24,8 +24,11 @@ The NIH meshes in `models/` are uncoloured grey surfaces. The viewer paints them
 - The chapter whole cells are in micrometres: Shewanella about 2.5 μm, Geobacter about 1.6 μm, Gallionella about 1.2 μm, Sporosarcina about 2.6 μm. Flagella and nanowire hairs on those drawings are thicker than the real filaments, and the notes say so.
 - On a chapter whole cell, labels mark where the following parts sit. The molecular parts are not placed on the cell: at true scale they are nanometres wide and would not be visible. A label can be clicked to open that part.
 - New protein surfaces are built from PDB coordinates and stay in ångströms. The short scale line on the card gives the long side, and on a part it also says how many times closer or wider that is than the chapter cell.
-- The hair comparison uses a 70 μm head-hair width. Beside the scale bar, a small cream ring and the link “Compare width” open that view. In the hair view the same control says “Back”.
+- The viewer starts on the hair comparison when the hair is wider than the organism: a 70 μm head-hair width, with the current object in the middle. If the organism is wider than the hair, the viewer starts on the organism. The link beside the size says “Back” and opens the object alone. “Hair” returns to the comparison.
 - In hair view, the outer hair circle is cream and carries the label “hair diameter” on its right side. The label scales with zoom and hides once that edge leaves the view.
 - Inner rings are gray dots, from 20 μm down to 2 nm, so zooming stays visible after the hair leaves the view. Once the object fills the view, those dots fade out. Zooming back out brings them back.
-- On a desktop, opening hair view starts a zoom from the hair diameter in toward the object, until the object is large enough to see. The zoom speeds up toward the end. Scroll, drag, or the zoom buttons stop that zoom.
-- Measuring that close distance moves the camera while it searches. The hair framing is restored afterwards, so the view stays on the hair until the zoom begins.
+- Mouse scroll, and the zoom buttons, zoom this view. Zoom in from the hair until the whole organism fills the view. Keep zooming in and the next part opens, largest part first, then smaller parts. After the last part, the next organism opens. Zoom out reverses that path.
+- Clicking a part card, a cell label, or a Scale row zooms into that part.
+- The Scale list under the title shows hair, the whole organism, and the parts in that zoom order, with each size and how many times smaller it is than the hair.
+- The view switch opens Organisms, the microscope, or the installation.
+- Measuring the close distance moves the camera while it searches. The chosen hair or close framing is restored afterwards.

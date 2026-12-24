@@ -34,6 +34,13 @@ async function checkViewer(page) {
   await visible(page, "#chapter-jump-current");
   await visible(page, "#chapter-jump-trigger");
   await visible(page, "#parts");
+  await visible(page, "#hair-panel");
+  await visible(page, "#scale-ladder");
+  await visible(page, ".view-switch");
+  const hairLabel = (await page.locator("#hair-link-label").textContent())?.trim();
+  if (hairLabel !== "Back") fail(`viewer should start on the hair view, hair link is ${hairLabel}`);
+  const ladder = (await page.locator("#scale-ladder").textContent()) || "";
+  if (!/Hair/.test(ladder) || !/Shewanella/.test(ladder)) fail("scale ladder missing hair or Shewanella");
   if (await page.locator("#prev-part").count()) fail("part arrows should be gone");
   if (await page.locator(".page-next").count()) fail("screen-edge next arrow should be gone");
   const name = (await page.locator("#chapter-jump-current").textContent())?.trim();
@@ -59,6 +66,12 @@ async function checkViewer(page) {
   await page.locator(".part-card").first().click();
   await page.waitForTimeout(400);
   if (!/OmcS/i.test(await page.title())) fail(`expected OmcS after part click, got ${await page.title()}`);
+  await page.waitForFunction(
+    () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
+    { timeout: 45000 },
+  );
+  const partScale = (await page.locator("#scale-label").textContent()) || "";
+  if (!/nm|Å/.test(partScale)) fail(`part click should zoom into the part, scale is ${partScale}`);
   await page.locator("#chapter-jump-trigger").click();
   await page.locator("#chapter-jump-menu li[aria-selected='true']").click();
   await page.waitForTimeout(400);
@@ -74,7 +87,10 @@ async function checkScope(page) {
   await visible(page, "#panel");
   await visible(page, "#pause");
   await visible(page, ".bar");
+  await visible(page, ".view-switch");
+  await visible(page, "#scope-admin");
   await hidden(page, "#kiosk");
+  await hidden(page, "#kiosk-admin");
   const box = await page.locator("#view").boundingBox();
   const vp = page.viewportSize();
   if (!box || !vp) fail("/scope/ canvas has no box");
@@ -83,6 +99,18 @@ async function checkScope(page) {
   }
   await page.locator("#pause").click();
   if ((await page.locator("#pause").textContent())?.trim() !== "Play") fail("pause on /scope/ did not become Play");
+  await page.locator("#scope-admin").click();
+  await visible(page, "#kiosk-admin");
+  await hidden(page, "#kiosk-diameter");
+  await page.locator("#kiosk-admin-done").click();
+  await hidden(page, "#kiosk-admin");
+  await page.locator('.view-switch a[data-view="install"]').click();
+  await page.waitForURL((url) => url.searchParams.get("install") === "1");
+  if (!(await page.locator("html.install").count())) fail("Installation switch should open the kiosk");
+  await page.locator('.view-switch a[data-view="scope"]').click();
+  await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/scope" && url.searchParams.get("install") !== "1");
+  if (await page.locator("html.install").count()) fail("Microscope switch should leave installation");
+  await visible(page, ".lead");
 }
 
 async function checkInstall(page) {
@@ -92,6 +120,7 @@ async function checkInstall(page) {
   await visible(page, "#view");
   await visible(page, "#kiosk-phase");
   await visible(page, "#kiosk-admin-hit");
+  await visible(page, ".view-switch");
   await hidden(page, "#scope-hud");
   await hidden(page, "#scope-card");
   await hidden(page, "#kiosk-legend");

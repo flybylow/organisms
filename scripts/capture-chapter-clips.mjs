@@ -77,7 +77,6 @@ for (const chapter of CHAPTERS) {
   await recordClip(`${chapter}-hair`, async (page) => {
     await page.goto(`${BASE}/#chapter=${chapter}&step=0`, { waitUntil: "networkidle" });
     await waitModel(page);
-    await page.click("#hair-link");
     await page.waitForTimeout(7500);
   });
 }

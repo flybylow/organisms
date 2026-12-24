@@ -45,7 +45,14 @@
         <button type="button" id="step" title="One step (1/60 s)">Step</button>
         <button type="button" id="reset">Reset</button>
         <button type="button" id="toggle-panel">Controls</button>
+        <button type="button" id="scope-admin">Admin</button>
         <span class="clock" id="clock">0:00.0</span>
+      </nav>
+
+      <nav class="view-switch" aria-label="View">
+        <a href="/">Organisms</a>
+        <a href="/scope/" data-view="scope">Microscope</a>
+        <a href="/scope/?install=1" data-view="install">Installation</a>
       </nav>
 
       <aside class="kiosk" id="kiosk" aria-label="Colour legend">
@@ -60,7 +67,14 @@
           <button type="button" id="kiosk-pause">Pause</button>
           <button type="button" id="kiosk-reset">Reset</button>
         </div>
-        <button type="button" id="kiosk-stats" aria-pressed="false">Show stats</button>
+        <div class="kiosk-block">
+          <span class="kiosk-label">View</span>
+          <div class="kiosk-look" role="group" aria-label="View">
+            <button type="button" data-view-mode="scope">Microscope</button>
+            <button type="button" data-view-mode="install">Installation</button>
+          </div>
+        </div>
+        <button type="button" class="install-only" id="kiosk-stats" aria-pressed="false">Show stats</button>
         <label class="kiosk-line">
           <span class="kiosk-label">Zoom</span>
           <span class="kiosk-value" id="kiosk-zoom-read">1.0×</span>
@@ -71,17 +85,17 @@
           <span class="kiosk-value" id="kiosk-time-read">1×</span>
           <input id="kiosk-time" type="range" min="0.25" max="16" step="0.25" value="1" />
         </label>
-        <label class="kiosk-line">
+        <label class="kiosk-line install-only">
           <span class="kiosk-label">Diameter</span>
           <span class="kiosk-value" id="kiosk-diameter-read">70%</span>
           <input id="kiosk-diameter" type="range" min="40" max="100" step="1" value="70" />
         </label>
-        <label class="kiosk-line">
+        <label class="kiosk-line install-only">
           <span class="kiosk-label">X</span>
           <span class="kiosk-value" id="kiosk-x-read">0</span>
           <input id="kiosk-x" type="range" min="-80" max="80" step="1" value="0" />
         </label>
-        <label class="kiosk-line">
+        <label class="kiosk-line install-only">
           <span class="kiosk-label">Y</span>
           <span class="kiosk-value" id="kiosk-y-read">0</span>
           <input id="kiosk-y" type="range" min="-80" max="80" step="1" value="0" />
