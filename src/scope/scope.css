@@ -371,6 +371,12 @@ main {
   background: rgba(243, 239, 230, 0.1);
 }
 
+.kiosk-zoom-install {
+  color: var(--ink);
+  font-size: 12px;
+  text-decoration: none;
+}
+
 .kiosk-admin-hit {
   display: none;
 }

@@ -18,7 +18,7 @@ Use this before comparing **live** vs **local** or cutting board footage.
 | `n / 5` | Which **organism** (five chapters, excluding “Also”) |
 | ← → | Previous / next **organism**, not step |
 | Scale list and parts cards | Hair, whole cell, then parts from large to small. Zoom and part clicks follow that order, starting from the previous zoom. |
-| View switch | Organisms, Microscope, Installation |
+| View switch | Organisms, Microscope. Installation stays behind Admin. The ring lab stays at `/ring/`. |
 | Media | External refs (microscopy, film, links) for current step |
 
 ## Wild Cultures board (separate repo)

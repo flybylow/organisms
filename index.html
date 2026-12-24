@@ -14,6 +14,7 @@
   <body>
     <main>
       <canvas id="view" aria-label="3D view of Shewanella"></canvas>
+      <canvas id="colony-view" hidden aria-label="Microscope view of the colony"></canvas>
 
       <div class="lead">
         <header class="panel title">
@@ -88,7 +89,10 @@
       </aside>
 
       <div class="zoom-read" id="zoom-read" aria-live="polite">
-        <span class="zoom-times" id="zoom-times">0</span>
+        <span class="zoom-figure">
+          <span class="zoom-times" id="zoom-times">0</span>
+          <span class="zoom-mark" aria-hidden="true">×</span>
+        </span>
         <span class="zoom-caption" id="zoom-caption">minimum zoom</span>
       </div>
 
@@ -99,15 +103,22 @@
 
       <div class="scale" id="scale" hidden>
         <span class="bar" id="scale-bar"></span>
-        <span id="scale-label">1 nm</span>
+        <span class="scale-copy">
+          <span class="scale-topic">scale</span>
+          <span id="scale-label">1 nm</span>
+        </span>
       </div>
 
       <nav class="view-switch" aria-label="View">
         <a href="/" aria-current="page">Organisms</a>
         <a href="/scope/">Microscope</a>
-        <a href="/ring/">Ring</a>
-        <a href="/?install=1">Installation</a>
       </nav>
+
+      <button type="button" class="viewer-admin-hit" id="viewer-admin-hit" aria-label="Admin" aria-expanded="false" aria-controls="viewer-admin">Admin</button>
+      <aside class="viewer-admin" id="viewer-admin" hidden>
+        <a href="/?install=1">Installation</a>
+        <button type="button" id="viewer-admin-done">Hide</button>
+      </aside>
 
       <div class="corner">
         <div class="zoom" role="group" aria-label="Zoom">
@@ -125,7 +136,7 @@
         <span id="marker-label">protein</span>
       </div>
 
-      <div class="hair-label" id="hair-label" hidden>hair diameter</div>
+      <div class="hair-label" id="hair-label" hidden>human hair diameter</div>
 
       <div class="media-overlay" id="media-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="media-overlay-title">
         <button type="button" class="media-overlay-backdrop" id="media-overlay-backdrop" aria-label="Close"></button>

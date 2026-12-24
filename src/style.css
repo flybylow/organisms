@@ -801,10 +801,18 @@ body.media-overlay-open #view {
   text-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
 }
 
+.zoom-figure {
+  display: contents;
+}
+
 .zoom-times {
   font: 64px/0.9 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+}
+
+.zoom-mark {
+  display: none;
 }
 
 .zoom-caption {
@@ -824,6 +832,10 @@ body.media-overlay-open #view {
   gap: 8px;
   color: var(--ink);
   font-size: 12px;
+}
+
+.scale-topic {
+  display: none;
 }
 
 .text-link {
@@ -881,6 +893,71 @@ body.media-overlay-open #view {
 .view-switch a[aria-current="page"] {
   color: var(--ink);
   background: rgba(243, 239, 230, 0.1);
+}
+
+.viewer-admin-hit {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 4;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(243, 239, 230, 0.42);
+  font: 11px/1 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.viewer-admin-hit:hover,
+.viewer-admin-hit:focus-visible,
+.viewer-admin-hit[aria-expanded="true"] {
+  color: var(--ink);
+  outline: none;
+}
+
+.viewer-admin {
+  position: absolute;
+  right: 20px;
+  bottom: 44px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 148px;
+  padding: 10px;
+  background: rgba(18, 16, 14, 0.88);
+  border: 1px solid var(--line);
+}
+
+.viewer-admin[hidden] {
+  display: none;
+}
+
+.viewer-admin a,
+.viewer-admin button {
+  color: var(--ink);
+  text-decoration: none;
+  font: 12px/1.2 "Avenir Next", "Segoe UI", sans-serif;
+}
+
+.viewer-admin button {
+  align-self: flex-start;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+html.install .viewer-admin-hit {
+  right: 16px;
+  bottom: 16px;
+}
+
+html.install .viewer-admin {
+  right: 16px;
+  bottom: 40px;
 }
 
 .corner {
@@ -1031,6 +1108,7 @@ body.media-overlay-open #view {
   position: absolute;
   left: 0;
   top: 0;
+  z-index: 2;
   color: #e4c48a;
   font: calc(12px * var(--marker-scale, 1)) / 1 "Avenir Next", "Segoe UI", sans-serif;
   pointer-events: none;
@@ -1074,8 +1152,8 @@ html.install .parts-cards {
 
 html.install .lead {
   top: 50%;
-  left: max(16px, calc(50% - min(35svh, 35svw) - 168px));
-  width: 152px;
+  left: max(12px, calc(50% - min(35svh, 35svw) - 248px));
+  width: 232px;
   transform: translateY(-50%);
 }
 
@@ -1091,11 +1169,26 @@ html.install .parts {
   margin: 0;
 }
 
-html.install .scale-ladder button {
-  color: rgba(243, 239, 230, 0.55);
+html.install .parts .kicker,
+html.install .scale-ladder .scale-size,
+html.install .scale-ladder .scale-times {
+  display: none;
 }
 
-html.install #view {
+html.install .scale-ladder {
+  gap: 2px;
+}
+
+html.install .scale-ladder button {
+  display: block;
+  width: auto;
+  padding: 3px 0;
+  color: rgba(243, 239, 230, 0.55);
+  font-size: 12px;
+}
+
+html.install #view,
+html.install #colony-view {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1105,15 +1198,96 @@ html.install #view {
   clip-path: circle(50% at 50% 50%);
 }
 
+#colony-view {
+  display: none;
+}
+
+html.install #colony-view {
+  display: block;
+}
+
+html.install #colony-view[hidden] {
+  display: none;
+}
+
+html.install.colony #view {
+  visibility: hidden;
+}
+
+html.install main::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: min(70svh, 70svw);
+  height: min(70svh, 70svw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 246, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 22px rgba(255, 250, 242, 0.08),
+    0 0 28px rgba(255, 248, 236, 0.05);
+}
+
 html.install .zoom-read {
-  left: max(20px, calc(50% - min(35svh, 35svw) + 18px));
-  bottom: max(56px, calc(50% - min(35svh, 35svw) + 52px));
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: calc(50% - min(35svh, 35svw) + 51px);
+  align-items: center;
+  text-align: center;
+  transform: translateX(-50%);
+  padding: 2px 12px 2px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at center, rgba(10, 8, 7, 0.78) 0%, rgba(10, 8, 7, 0.42) 58%, rgba(10, 8, 7, 0) 78%);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 14px rgba(0, 0, 0, 0.9),
+    0 0 28px rgba(0, 0, 0, 0.7);
+}
+
+html.install .zoom-figure {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+}
+
+html.install .zoom-times {
+  font-size: 28px;
+}
+
+html.install .zoom-mark {
+  display: inline;
+  color: var(--accent);
+  font: 9px/1 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: 0.08em;
+}
+
+html.install .zoom-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 11px);
+  margin-top: 0;
+  font-size: 9px;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 html.install .scale {
   left: 50%;
-  bottom: max(28px, calc(50% - min(35svh, 35svw) + 28px));
+  bottom: calc(50% - min(35svh, 35svw) + 46px);
   transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+html.install .scale-copy {
+  display: none;
 }
 
 html.install .view-switch {
@@ -1131,7 +1305,7 @@ html.install .install-id {
   align-items: center;
   position: absolute;
   left: 50%;
-  top: calc(50% - min(35svh, 35svw) + 22px);
+  top: calc(50% - min(35svh, 35svw) + 46px);
   z-index: 2;
   transform: translateX(-50%);
   pointer-events: none;
@@ -1246,5 +1420,63 @@ html.install .marker #marker-label {
 
   .marker {
     z-index: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  html.install main {
+    display: block;
+  }
+
+  html.install #view,
+  html.install #colony-view {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(70svh, 70svw);
+    height: min(70svh, 70svw);
+    transform: translate(-50%, -50%);
+    grid-column: auto;
+    grid-row: auto;
+    clip-path: circle(50% at 50% 50%);
+  }
+
+  html.install .zoom-read {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: calc(50% - min(35svh, 35svw) + 45px);
+    margin: 0;
+    padding-bottom: 2px;
+    transform: translateX(-50%);
+  }
+
+  html.install .zoom-times {
+    font-size: 22px;
+  }
+
+  html.install .zoom-mark {
+    font-size: 8px;
+  }
+
+  html.install .zoom-caption {
+    top: calc(100% + 10px);
+    font-size: 8px;
+  }
+
+  html.install .lead {
+    top: 52px;
+    left: 12px;
+    width: min(220px, calc(100vw - 24px));
+    transform: none;
+  }
+
+  html.install .scale {
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% - min(35svh, 35svw) + 40px);
+    margin: 0;
+    transform: translateX(-50%);
   }
 }

@@ -2,13 +2,22 @@
 
 Mini lab at `/ring/`. Not the kiosk, not a chapter.
 
-PLA first. Two prints, not clay-on-a-pretty-frame.
+**Head** is one L-ring subunit, read from Tan et al. 2021 (7CGO) and Yamaguchi et al. 2021. A coarse marching-cubes grid keeps the surface chunky. Prints as **one Mini PLA solid**. Faces point outward. A rear peg plugs into the block.
 
-- **Skeleton:** what we print to make the circle. Inner hub + ridge + axle, and bones that look into each other. Structural. Not designed as an elegant clip for wet clay.
-- **Skin:** a second PLA print, generated from the 7CGO scan (`flagellar-motor-hook-surface.glb`) — the L-brim + P-ring in the photo. Switch **Skeleton / Both / Skin**.
+Start is the free FlgH: a short body and a loose outer loop, before the ring closes. **Reach** lengthens the two crossed sheets. **Lean** sets the oblique arrow. **Node** roughens the skin. Assembled, S1 leans inward and reaches the prior subunits; S2 leans outward and reaches the next. That overlap is the lock. **Steps** (1–12) run from the free subunit toward that arrow.
 
-**Ceramic later.** Clay shrinks. A skeleton you “attach clay onto” will not survive that. The ceramic layer will have to be built with the skeleton inside, or sized for shrinkage. Not this coupon.
+Spiral vase is optional, not the look.
 
-CAD for the hub stays in `~/dev/stepper/flagellar-motor` (`v4_Fit`).
+**Look in** sets how far each sheet enters the next. **Row** is all twelve in a line, faces toward the front, sheets entering sideways. **Ring** uses the same pitch, faces outward, and sizes the discs so each peg still meets its block.
+
+The **skeleton is reusable**: hollow tube, two hub discs, top and bottom plates, metal wire, blocks on the rim. Print it once. **Heads clip on the outside**: a real rectangular peg (not a voxel) on the hole axis, 0.22 mm per side of Mini PLA clearance, 0.2 mm short of the hole floor. **Plates** in Admin shows or hides the top and bottom so you can check they hold the ring. **STL head** and **STL skeleton** download Mini PLA files. Do not send to the printer unless asked.
+
+**Pin in / Pin out** is Option A: inner collar turns with the tube; the fox-head ring rides on a slip. Pin in bridges them (ring turns). Pin out parks the ring on a stop. See [layer-clutch.md](layer-clutch.md).
+
+The real L-ring is 26 FlgH. The lab may stay at 8–16. P-ring assembly comes first, around the rod; the L-ring closes on that template. In the motor the distal rod turns inside the LP ring. Tan reports a gap between the L-ring and the FlgG rod, held by charge. Yamaguchi reads the same bushing as a mixed-charge bearing.
+
+The 7CGO photo stays as the reading. `/ring/` opens on **Ring**, with **Admin** already open. Hide closes the panel. The top-right switch stays **Organisms** and **Microscope**. Moving a slider rebuilds the mesh straight away. Next build: [fox-head-prd.md](fox-head-prd.md) — isolate the fox-head from the photo, lock from real FlgH overlap, line then circle.
+
+CAD for the hub stays in `~/dev/stepper/flagellar-motor` (`v4_Fit`). Layer clutch (some rings turn, some stay, pin to switch) is later: [layer-clutch.md](layer-clutch.md).
 
 Do not add Ring to the Galaxy Note view switch until a coupon exists.

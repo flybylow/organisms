@@ -8,43 +8,98 @@
   </head>
   <body>
     <main>
-      <canvas id="view" aria-label="Ring of interlocking knuckles"></canvas>
+      <canvas id="view" aria-label="Ring of voxel masses"></canvas>
 
       <figure class="photo" id="photo">
         <img src="/ref/7cgo.png" alt="7CGO bacterial flagellar motor, NIH 16386" />
-        <figcaption>7CGO / NIH 16386 — the printed skin is this form, not a clay wrap.</figcaption>
+        <figcaption>7CGO / NIH 16386 — the motor reading, not the print mesh.</figcaption>
       </figure>
 
       <header class="lead">
         <p class="kicker">Mini experiment</p>
         <h1>Ring</h1>
         <p class="blurb">
-          Two PLA prints. A light skeleton that locks into a circle, and a skin from
-          the 7CGO scan that fits over it and hides it. Clay later — it shrinks, so
-          that layer will be built in, not clipped on.
+          Option A clutch: inner collar always turns with the tube.
+          Outer fox-head ring rides on a slip. Pin in — it turns.
+          Pin out — it parks on the stop. Heads clip on the outside.
         </p>
       </header>
 
-      <aside class="panel" aria-label="Parts">
+      <button type="button" class="ring-admin-hit" id="ring-admin-hit" aria-label="Admin" aria-expanded="true" aria-controls="ring-admin">Admin</button>
+      <aside class="panel" id="ring-admin" aria-label="Admin">
+        <div class="look" role="group" aria-label="Preview">
+          <button type="button" id="preview-head" aria-pressed="false">Head</button>
+          <button type="button" id="preview-row" aria-pressed="false">Row</button>
+          <button type="button" id="preview-circle" aria-pressed="true">Ring</button>
+        </div>
         <div class="look" role="group" aria-label="Layer">
           <button type="button" id="look-skeleton" aria-pressed="false">Skeleton</button>
           <button type="button" id="look-both" aria-pressed="true">Both</button>
           <button type="button" id="look-skin" aria-pressed="false">Skin</button>
         </div>
+        <div class="look" role="group" aria-label="Plates">
+          <button type="button" id="plates" aria-pressed="true">Plates</button>
+        </div>
+        <div class="look" role="group" aria-label="Clutch">
+          <button type="button" id="pin-drive" aria-pressed="true">Pin in</button>
+          <button type="button" id="pin-park" aria-pressed="false">Pin out</button>
+        </div>
         <label>
-          <span>Around <em id="n-read">16</em></span>
-          <input id="n" type="range" min="12" max="24" step="1" value="16" />
+          <span>Step <em id="step-read">1 / 12</em></span>
+          <input id="step" type="range" min="0" max="11" step="1" value="0" />
+        </label>
+        <div class="steps" id="steps" role="listbox" aria-label="Generation"></div>
+        <label>
+          <span>Steps <em id="n-read">12</em></span>
+          <input id="n" type="range" min="8" max="16" step="1" value="12" />
         </label>
         <label>
-          <span>Nest <em id="nest-read">0.28</em></span>
+          <span>Look in <em id="nest-read">0.28</em></span>
           <input id="nest" type="range" min="0.08" max="0.45" step="0.01" value="0.28" />
         </label>
+        <div class="pair">
+          <fieldset>
+            <legend>Start</legend>
+            <label>
+              <span>Reach <em id="a-snout-read">0.12</em></span>
+              <input id="a-snout" type="range" min="0" max="1" step="0.01" value="0.12" />
+            </label>
+            <label>
+              <span>Lean <em id="a-ears-read">0.10</em></span>
+              <input id="a-ears" type="range" min="0" max="1" step="0.01" value="0.10" />
+            </label>
+            <label>
+              <span>Node <em id="a-lumps-read">0.32</em></span>
+              <input id="a-lumps" type="range" min="0" max="1" step="0.01" value="0.32" />
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>End</legend>
+            <label>
+              <span>Reach <em id="b-snout-read">0.90</em></span>
+              <input id="b-snout" type="range" min="0" max="1" step="0.01" value="0.90" />
+            </label>
+            <label>
+              <span>Lean <em id="b-ears-read">0.78</em></span>
+              <input id="b-ears" type="range" min="0" max="1" step="0.01" value="0.78" />
+            </label>
+            <label>
+              <span>Node <em id="b-lumps-read">0.55</em></span>
+              <input id="b-lumps" type="range" min="0" max="1" step="0.01" value="0.55" />
+            </label>
+          </fieldset>
+        </div>
+        <p class="closes">Pin in = drive · pin out = park · Mini PLA</p>
+        <div class="look" role="group" aria-label="Print">
+          <button type="button" id="stl-head">STL head</button>
+          <button type="button" id="stl-hub">STL skeleton</button>
+        </div>
+        <button type="button" id="ring-admin-done">Hide</button>
       </aside>
 
       <nav class="view-switch" aria-label="View">
         <a href="/">Organisms</a>
         <a href="/scope/">Microscope</a>
-        <a href="/ring/" aria-current="page">Ring</a>
       </nav>
     </main>
     <script type="module" src="/src/ring/main.js"></script>

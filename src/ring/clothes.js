@@ -58,11 +58,20 @@ function sliceY(geometry, y0, y1) {
   return out;
 }
 
+function clothesMat() {
+  return new THREE.MeshStandardMaterial({
+    color: 0xf0e6d6,
+    roughness: 0.48,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
+}
+
 /**
  * Clothes from the original 7CGO mesh — the L/P repeating ring in the photo.
  * Not a made-up blob. Scaled to Mini millimetres, Y up.
  */
-export async function loadClothes() {
+export async function loadBand() {
   const gltf = await new GLTFLoader().loadAsync(URL);
   const src = firstMesh(gltf.scene);
   if (!src) throw new Error("no 7CGO mesh");
@@ -77,15 +86,47 @@ export async function loadClothes() {
   band.computeBoundingBox();
   const mid = (band.boundingBox.min.y + band.boundingBox.max.y) / 2;
   band.translate(0, -mid, 0);
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xf0e6d6,
-    roughness: 0.48,
-    metalness: 0,
-    side: THREE.DoubleSide,
-  });
-  const mesh = new THREE.Mesh(band, mat);
-  mesh.name = "v4_Clothes_7CGO";
-  // sit over the slim skeleton, not through it
-  mesh.scale.setScalar(1.04);
-  return mesh;
+  return { geometry: band, material: clothesMat() };
+}
+
+/**
+ * One fox head from the scan. The repeating ring, split in three horizontally,
+ * reads as stacked skulls — that whole column is one head. One subunit around
+ * the ring (~26-fold), facing +Z, sized as a Mini millimetre part.
+ */
+export function foxHead(band) {
+  const src = band.index ? band.toNonIndexed() : band;
+  const pos = src.attributes.position;
+  const twoPi = Math.PI * 2;
+  const span = twoPi / 26;
+  const mid = span / 2;
+  const kept = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3;
+    const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+    let a = Math.atan2(cx, cz);
+    if (a < 0) a += twoPi;
+    if (a >= span) continue;
+    for (let k = 0; k < 3; k += 1) {
+      const x = pos.getX(i + k);
+      const y = pos.getY(i + k);
+      const z = pos.getZ(i + k);
+      const xr = x * Math.cos(-mid) - z * Math.sin(-mid);
+      const zr = x * Math.sin(-mid) + z * Math.cos(-mid);
+      kept.push(xr, y, zr);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(kept, 3));
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  const box = geo.boundingBox;
+  geo.translate(-(box.min.x + box.max.x) / 2, -(box.min.y + box.max.y) / 2, -box.min.z);
+  geo.computeBoundingBox();
+  const size = new THREE.Vector3();
+  geo.boundingBox.getSize(size);
+  const s = 16 / Math.max(size.x, size.y, size.z, 0.001);
+  geo.scale(s, s, s);
+  geo.computeBoundingBox();
+  return geo;
 }

@@ -29,6 +29,7 @@ async function checkViewer(page) {
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   if (await page.locator("html.install").count()) fail("/ has html.install");
   await visible(page, "#view");
+  await hidden(page, "#colony-view");
   await visible(page, "#prev-model");
   await visible(page, "#next-model");
   await visible(page, "#chapter-jump-current");
@@ -37,6 +38,7 @@ async function checkViewer(page) {
   await visible(page, "#hair-panel");
   await visible(page, "#scale-ladder");
   await visible(page, ".view-switch");
+  if (await page.locator('.view-switch a[href="/ring/"]').count()) fail("Organisms view switch should stay Organisms and Microscope");
   await visible(page, "#zoom-read");
   await page.waitForFunction(
     () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
@@ -59,7 +61,7 @@ async function checkViewer(page) {
   const hairLabel = (await page.locator("#hair-link-label").textContent())?.trim();
   if (hairLabel !== "Back") fail(`viewer should start on the hair view, hair link is ${hairLabel}`);
   const ladder = (await page.locator("#scale-ladder").textContent()) || "";
-  if (!/Hair/.test(ladder) || !/Shewanella/.test(ladder)) fail("scale ladder missing hair or Shewanella");
+  if (!/hair/i.test(ladder) || !/Shewanella/.test(ladder)) fail("scale ladder missing hair or Shewanella");
   if (await page.locator("#prev-part").count()) fail("part arrows should be gone");
   if (await page.locator(".page-next").count()) fail("screen-edge next arrow should be gone");
   const name = (await page.locator("#chapter-jump-current").textContent())?.trim();
@@ -113,6 +115,7 @@ async function checkScope(page) {
   await visible(page, "#pause");
   await visible(page, ".bar");
   await visible(page, ".view-switch");
+  if (await page.locator('.view-switch a[href="/ring/"]').count()) fail("Microscope view switch should stay Organisms and Microscope");
   await visible(page, "#scope-admin");
   await hidden(page, "#kiosk");
   await hidden(page, "#kiosk-admin");
@@ -129,9 +132,12 @@ async function checkScope(page) {
   await hidden(page, "#kiosk-diameter");
   await page.locator("#kiosk-admin-done").click();
   await hidden(page, "#kiosk-admin");
-  await page.locator('.view-switch a[data-view="install"]').click();
+  if (await page.locator('.view-switch a[href="/?install=1"]').count()) fail("Installation should stay behind admin");
+  await page.locator("#scope-admin").click();
+  await visible(page, "#kiosk-admin");
+  await page.locator('.kiosk-zoom-install').click();
   await page.waitForURL((url) => url.pathname === "/" && url.searchParams.get("install") === "1");
-  if (!(await page.locator("html.install").count())) fail("Installation switch should open the zoom installation");
+  if (!(await page.locator("html.install").count())) fail("Admin should open the zoom installation");
   await visible(page, "#zoom-read");
   await page.locator('.view-switch a[href="/scope/"]').click();
   await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/scope" && url.searchParams.get("install") !== "1");
@@ -143,29 +149,54 @@ async function checkZoomInstall(page) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${BASE}/?install=1`, { waitUntil: "networkidle" });
   if (!(await page.locator("html.install").count())) fail("/?install=1 missing html.install");
-  await visible(page, "#view");
+  await visible(page, "#colony-view");
   await visible(page, "#zoom-read");
   await hidden(page, ".fact");
   await visible(page, "#install-id");
   const installKind = ((await page.locator("#install-kind").textContent()) || "").trim().toLowerCase();
   const installName = ((await page.locator("#install-name").textContent()) || "").trim();
-  if (installKind !== "cell") fail(`installation should say cell, got ${installKind}`);
-  if (installName !== "Shewanella") fail(`installation should name Shewanella, got ${installName}`);
+  if (installKind !== "colony") fail(`installation should start on the colony, got ${installKind}`);
+  if (installName !== "Shewanella") fail(`installation should name the colony Shewanella, got ${installName}`);
+  const startTimes = ((await page.locator("#zoom-times").textContent()) || "").trim();
+  if (startTimes !== "0") fail(`installation should start at zoom 0, got ${startTimes}`);
+  const startCaption = ((await page.locator("#zoom-caption").textContent()) || "").trim().toLowerCase();
+  if (startCaption !== "min zoom") fail(`installation should start at min zoom, caption is ${startCaption}`);
   await page.waitForFunction(
     () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
     { timeout: 45000 },
   );
   await visible(page, "#scale-ladder");
+  if (await page.locator('.view-switch a[href="/?install=1"]').count()) fail("installation view switch should leave Installation behind admin");
   await page.waitForFunction(
     () => ![...document.querySelectorAll("#scale-ladder .scale-size")].some((el) => (el.textContent || "").includes("…")),
     { timeout: 45000 },
   );
+  const sizeShown = await page.locator("#scale-ladder .scale-size").first().isVisible();
+  if (sizeShown) fail("installation scale should be a short clickable sequence");
   const names = await page.locator("#scale-ladder .scale-name").allTextContents();
-  if (names[0] !== "Hair") fail(`installation scale should start with Hair on top, got ${names[0]}`);
+  if (names[0] !== "Colony") fail(`installation scale should start with Colony on top, got ${names[0]}`);
+  if (names.includes("Guide") || names.includes("a hair")) fail(`installation scale should leave out the guide and the hair, got ${names.join(", ")}`);
+  if (names[1] !== "Shewanella") fail(`installation scale should put Shewanella under Colony, got ${names[1]}`);
   if (names[names.length - 1] !== "OmcA") fail(`installation scale should end with the smallest part, got ${names[names.length - 1]}`);
-  const box = await page.locator("#view").boundingBox();
-  if (!box) fail("zoom install canvas has no box");
+  const box = await page.locator("#colony-view").boundingBox();
+  if (!box) fail("zoom install colony canvas has no box");
   if (Math.abs(box.width - box.height) > 2) fail(`zoom install canvas is not square: ${box.width}×${box.height}`);
+  const viewBox = await page.locator("#view").boundingBox();
+  if (!viewBox) fail("zoom install hair canvas has no box");
+  if (Math.abs(box.x - viewBox.x) > 1 || Math.abs(box.y - viewBox.y) > 1 || Math.abs(box.width - viewBox.width) > 1 || Math.abs(box.height - viewBox.height) > 1) {
+    fail(`colony and hair canvases should share one circle, colony ${box.x},${box.y} ${box.width}×${box.height}, hair ${viewBox.x},${viewBox.y} ${viewBox.width}×${viewBox.height}`);
+  }
+  await page.locator("#scale-ladder button", { hasText: "Shewanella" }).first().click();
+  await page.waitForFunction(() => document.querySelector("#colony-view")?.hidden, { timeout: 5000 });
+  const cellKind = ((await page.locator("#install-kind").textContent()) || "").trim().toLowerCase();
+  const cellName = ((await page.locator("#install-name").textContent()) || "").trim();
+  if (cellKind !== "cell") fail(`installation cell title should say cell, got ${cellKind}`);
+  if (cellName !== "Shewanella") fail(`installation cell title should say Shewanella, got ${cellName}`);
+  const cellBox = await page.locator("#view").boundingBox();
+  if (!cellBox) fail("zoom install cell canvas has no box after the handoff");
+  if (Math.abs(box.x - cellBox.x) > 1 || Math.abs(box.y - cellBox.y) > 1 || Math.abs(box.width - cellBox.width) > 1 || Math.abs(box.height - cellBox.height) > 1) {
+    fail(`cell canvas jumped after the colony handoff: ${cellBox.x},${cellBox.y} ${cellBox.width}×${cellBox.height}`);
+  }
 }
 
 async function checkRing(page) {
@@ -173,8 +204,34 @@ async function checkRing(page) {
   await page.goto(`${BASE}/ring/`, { waitUntil: "networkidle" });
   await visible(page, "#view");
   await visible(page, "#photo img");
+  await visible(page, "#ring-admin-hit");
+  await visible(page, "#ring-admin");
   await visible(page, "#n");
+  await visible(page, "#preview-head");
+  await visible(page, "#preview-circle");
+  await visible(page, "#preview-row");
+  await visible(page, "#plates");
+  await visible(page, "#pin-drive");
+  await visible(page, "#pin-park");
+  if ((await page.locator("#preview-circle").getAttribute("aria-pressed")) !== "true") {
+    fail("ring should open on Ring");
+  }
+  if (((await page.locator("#preview-circle").textContent()) || "").trim() !== "Ring") {
+    fail("closed preview tab should say Ring");
+  }
+  if ((await page.locator("#plates").getAttribute("aria-pressed")) !== "true") {
+    fail("plates should start on");
+  }
+  await page.locator("#plates").click();
+  if ((await page.locator("#plates").getAttribute("aria-pressed")) !== "false") {
+    fail("Plates should switch off");
+  }
+  await page.locator("#plates").click();
+  await visible(page, "#steps");
+  await page.locator("#ring-admin-done").click();
+  await hidden(page, "#ring-admin");
   await visible(page, ".view-switch");
+  if (await page.locator('.view-switch a[href="/ring/"]').count()) fail("ring view switch should stay Organisms and Microscope");
 }
 
 async function checkInstall(page) {

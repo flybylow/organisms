@@ -15,4 +15,6 @@
 - [chapter-cells.md](chapter-cells.md) — procedural whole-cell meshes, rebuild command, printing note.
 - [real-microscopy.md](real-microscopy.md) — Compare strip, overlay, `media-references.json`, Notion link.
 - [microscope.md](microscope.md) — `/scope/` page: simulated dish scenes (Shewanella colony), how scenes are built and added; `?install=1` kiosk.
-- [ring.md](ring.md) — `/ring/` knuckle experiment: 7CGO photo, printed skeleton, clay jacket. Not the kiosk.
+- [ring.md](ring.md) — `/ring/` FlgH subunit from the L-ring papers, row and closed ring. Not the kiosk.
+- [fox-head-prd.md](fox-head-prd.md) — PRD (24 Dec 2026): fox-head ID from 7CGO, how subunits look into each other in life, photo isolations as ring bases, launch for the next `/ring/` build.
+- [layer-clutch.md](layer-clutch.md) — Option A pin clutch in `/ring/`: pin in drives the fox-head ring, pin out parks it.

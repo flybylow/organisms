@@ -9,6 +9,21 @@ import {
   tryOpenRefFromHash,
 } from "./media-tray.js";
 import { fillPartShot } from "./part-thumbs.js";
+import {
+  COLONY_UM,
+  HANDOFF_UM,
+  colonyFieldUm,
+  colonyHandoffZoom,
+  colonyOn,
+  colonyPixelsPerUm,
+  colonyZoom,
+  hideColony,
+  showColony,
+  startColonyTour,
+  startInstallColony,
+  stopColonyTour,
+  zoomColony,
+} from "./install-colony.js";
 
 const ANGSTROM_PER_NM = 10;
 const ANGSTROM_PER_UM = 10_000;
@@ -31,6 +46,9 @@ const markerEl = document.querySelector("#marker");
 const hairLabel = document.querySelector("#hair-label");
 const zoomIn = document.querySelector("#zoom-in");
 const zoomOut = document.querySelector("#zoom-out");
+const viewerAdminHit = document.querySelector("#viewer-admin-hit");
+const viewerAdmin = document.querySelector("#viewer-admin");
+const viewerAdminDone = document.querySelector("#viewer-admin-done");
 const installId = document.querySelector("#install-id");
 const installKind = document.querySelector("#install-kind");
 const installName = document.querySelector("#install-name");
@@ -66,6 +84,8 @@ let zoomQuietUntil = 0;
 let carryDistance = 0;
 let viewReady = false;
 let handoffPending = false;
+let arriveScaleFrom = 1;
+let leavingFadeStart = 0;
 
 function isInstall() {
   const search = new URLSearchParams(location.search).get("install");
@@ -86,6 +106,7 @@ function holdStill() {
 
 function stopTour() {
   tourOn = false;
+  stopColonyTour();
 }
 
 const CHAPTERS = catalog.chapters;
@@ -127,15 +148,19 @@ function formatLadderSize(um) {
   return `~${nm < 10 ? nm.toFixed(1) : Math.round(nm)} nm`;
 }
 
+function zeroUm() {
+  return install ? COLONY_UM : HAIR_DIAMETER_UM;
+}
+
 function formatLadderTimes(um) {
   if (!(um > 0)) return "";
-  const times = HAIR_DIAMETER_UM / um;
+  const times = zeroUm() / um;
   if (times < 1) {
     const wider = 1 / times;
     const shown = wider >= 10 ? Math.round(wider) : wider.toFixed(1);
-    return `${shown}× hair`;
+    return install ? `${shown}×` : `${shown}× hair`;
   }
-  if (times < 1.5) return "hair";
+  if (times < 1.5) return install ? "1×" : "hair";
   const shown = times >= 10 ? Math.round(times) : times.toFixed(1);
   return `${shown}×`;
 }
@@ -163,11 +188,16 @@ function framedClose() {
 function canPassThrough() {
   const ladder = chapterLadder();
   const here = rungHere();
-  return viewMode === "hair" && here === 0 && here < ladder.length - 1;
+  return viewMode === "hair" && here >= 0 && here < ladder.length - 1;
 }
 
 function pastHairDistance() {
-  return Math.max(minDistance, hairCloseDistance * 0.12);
+  const pass = rungHere() <= 0 ? 0.12 : 0.32;
+  return Math.max(minDistance, hairCloseDistance * pass);
+}
+
+function partArriveDistance() {
+  return hairCloseDistance * 3.1;
 }
 
 function framedPast() {
@@ -185,6 +215,7 @@ function rungHere() {
 }
 
 function atMinimumZoom() {
+  if (install) return colonyOn() && colonyZoom() <= 1.02;
   return hairIsStart() && viewMode === "hair" && rungHere() <= 0 && framedFar();
 }
 
@@ -194,6 +225,7 @@ function atMaximumZoom() {
 }
 
 function showingHairDiameter() {
+  if (install || colonyOn()) return false;
   if (viewMode !== "hair" || !hairIsStart() || rungHere() > 0 || framedClose()) return false;
   const hairPx = HAIR_DIAMETER_A / worldPerPixel();
   const span = Math.min(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
@@ -268,18 +300,47 @@ function updateScaleLadder() {
   hairBtn.type = "button";
   hairBtn.dataset.rung = "hair";
   const hairStart = hairIsStart();
-  const onHair = hairIsStart() && viewMode === "hair" && rungHere() <= 0 && !framedClose();
-  hairBtn.setAttribute("aria-current", onHair ? "true" : "false");
-  hairBtn.innerHTML = `<span class="scale-name">Hair</span><span class="scale-size">~${HAIR_DIAMETER_UM} µm</span><span class="scale-times">${hairStart ? "0 · start" : "0"}</span>`;
-  hairBtn.addEventListener("click", () => setView("hair", "hair"));
-  hair.append(hairBtn);
-  rows.push(hair);
+  const onColony = install && colonyOn();
+  const onHair = !onColony && hairIsStart() && viewMode === "hair" && rungHere() <= 0 && !framedClose();
+  if (install) {
+    const colony = document.createElement("li");
+    const colonyBtn = document.createElement("button");
+    colonyBtn.type = "button";
+    colonyBtn.dataset.rung = "colony";
+    colonyBtn.setAttribute("aria-current", onColony ? "true" : "false");
+    colonyBtn.innerHTML = `<span class="scale-name">Colony</span><span class="scale-size">~${COLONY_UM} µm</span><span class="scale-times">0 · start</span>`;
+    colonyBtn.addEventListener("click", () => {
+      stopAutoZoom();
+      stopTour();
+      showColony(1);
+      updateInstallId();
+      updateScaleLadder();
+      updateZoomRead();
+      updateColonyScale();
+    });
+    colony.append(colonyBtn);
+    rows.push(colony);
+  } else {
+    hairBtn.setAttribute("aria-current", onHair ? "true" : "false");
+    hairBtn.innerHTML = `<span class="scale-name">a hair</span><span class="scale-size">human hair diameter</span><span class="scale-times">${hairStart ? "0 · start" : "0"}</span>`;
+    hairBtn.addEventListener("click", () => {
+      stopAutoZoom();
+      stopTour();
+      hideColony();
+      setView("hair", "hair");
+      updateInstallId();
+      updateScaleLadder();
+      updateZoomRead();
+    });
+    hair.append(hairBtn);
+    rows.push(hair);
+  }
   for (const rung of chapterLadder()) {
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.modelIndex = String(rung.index);
-    const current = rung.index === modelIndex && !onHair;
+    const current = !onColony && rung.index === modelIndex && !onHair;
     const startMark = !hairStart && rung.model.stepIndex === 0 ? "start" : formatLadderTimes(rung.sizeUm);
     button.setAttribute("aria-current", current ? "true" : "false");
     button.innerHTML = `<span class="scale-name">${rung.model.title}</span><span class="scale-size">${formatLadderSize(rung.sizeUm)}</span><span class="scale-times">${startMark}</span>`;
@@ -369,8 +430,24 @@ function updatePartsNav() {
 
 initMediaTray();
 
+function setViewerAdmin(open) {
+  if (!viewerAdmin || !viewerAdminHit) return;
+  viewerAdmin.hidden = !open;
+  viewerAdminHit.setAttribute("aria-expanded", String(open));
+}
+
+viewerAdminHit?.addEventListener("click", () => {
+  setViewerAdmin(viewerAdmin?.hidden !== false);
+});
+viewerAdminDone?.addEventListener("click", () => setViewerAdmin(false));
+
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (viewerAdmin && !viewerAdmin.hidden) {
+    setViewerAdmin(false);
+    event.preventDefault();
+    return;
+  }
   if (!chapterMenu.hidden) {
     closeChapterMenu();
     event.preventDefault();
@@ -386,6 +463,11 @@ function updateInstallId() {
   if (!installId) return;
   installId.hidden = !install;
   if (!install) return;
+  if (colonyOn()) {
+    installKind.textContent = "colony";
+    installName.textContent = "Shewanella";
+    return;
+  }
   installKind.textContent = currentModel.subject;
   installName.textContent = currentModel.title;
 }
@@ -597,6 +679,33 @@ function syncClip() {
 
 function stopAutoZoom() {
   autoZoom = null;
+  if (arriveScaleFrom !== 1) {
+    protein.scale.setScalar(1);
+    arriveScaleFrom = 1;
+  }
+}
+
+function beginArriveScale() {
+  const pixels = (Math.max(modelRadius, 1) * 2) / Math.max(worldPerPixel(), 1e-6);
+  const span = Math.min(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
+  arriveScaleFrom = pixels > 1 ? THREE.MathUtils.clamp((span * 0.16) / pixels, 1, 48) : 1;
+  protein.scale.setScalar(arriveScaleFrom);
+}
+
+function updateArriveScale() {
+  if (arriveScaleFrom <= 1.001) return;
+  if (loadFit !== "arrive" || !autoZoom) {
+    protein.scale.setScalar(1);
+    arriveScaleFrom = 1;
+    return;
+  }
+  const span = Math.log(autoZoom.from) - Math.log(autoZoom.to);
+  const t = span > 0
+    ? (Math.log(autoZoom.from) - Math.log(Math.max(camera.position.length(), 1e-6))) / span
+    : 1;
+  const u = THREE.MathUtils.clamp(t, 0, 1);
+  const eased = u * u * (3 - 2 * u);
+  protein.scale.setScalar(THREE.MathUtils.lerp(arriveScaleFrom, 1, eased));
 }
 
 function clearLeaving() {
@@ -605,14 +714,48 @@ function clearLeaving() {
   leaving.scale.setScalar(1);
   protein.scale.setScalar(1);
   handoffPending = false;
+  leavingFadeStart = 0;
+}
+
+function fadeLeaving(opacity) {
+  leaving.traverse((child) => {
+    if (!child.isMesh) return;
+    const mats = Array.isArray(child.material) ? child.material : [child.material];
+    for (const mat of mats) {
+      if (!mat) continue;
+      mat.transparent = true;
+      mat.opacity = opacity;
+      mat.depthWrite = opacity > 0.92;
+    }
+  });
+}
+
+function updateLeavingFade() {
+  if (!leaving.visible || loadFit !== "arrive" || handoffPending) return;
+  if (!leavingFadeStart) leavingFadeStart = performance.now();
+  const fade = THREE.MathUtils.clamp((performance.now() - leavingFadeStart) / 160, 0, 1);
+  const eased = fade * fade * (3 - 2 * fade);
+  fadeLeaving(1 - eased);
+  if (fade >= 1) leaving.visible = false;
 }
 
 function stashLeaving() {
   clearLeaving();
   leaving.quaternion.copy(protein.quaternion);
+  leaving.position.set(0, 0, 0);
+  protein.position.set(0, 0, 0);
   while (protein.children.length) leaving.add(protein.children[0]);
+  leaving.traverse((child) => {
+    if (!child.isMesh || !child.material) return;
+    child.material = Array.isArray(child.material)
+      ? child.material.map((mat) => mat.clone())
+      : child.material.clone();
+    child.renderOrder = -1;
+  });
   leaving.visible = leaving.children.length > 0;
   handoffPending = leaving.visible;
+  leavingFadeStart = 0;
+  fadeLeaving(1);
 }
 
 function maybeClearLeaving() {
@@ -644,20 +787,20 @@ function closeHairDistance() {
 function wholeTimes() {
   const wholeUm = chapterLadder()[0]?.sizeUm ?? currentModel.cellUm ?? objectUm();
   if (!(wholeUm > 0)) return 1;
-  return HAIR_DIAMETER_UM / wholeUm;
+  return zeroUm() / wholeUm;
 }
 
 function rungTimes(rung) {
   const um = rung?.sizeUm ?? (rung?.index === modelIndex ? objectUm() : null);
   if (!(um > 0)) return wholeTimes();
-  return HAIR_DIAMETER_UM / um;
+  return zeroUm() / um;
 }
 
 function currentTimes() {
   const ladder = chapterLadder();
   const here = ladder.findIndex((entry) => entry.index === modelIndex);
   const closeTimes = here <= 0 ? wholeTimes() : rungTimes(ladder[here]);
-  const farTimes = here <= 0 ? 0 : rungTimes(ladder[here - 1]);
+  const farTimes = here <= 0 ? (install ? zeroUm() / HANDOFF_UM : 0) : rungTimes(ladder[here - 1]);
   if (viewMode !== "hair") return closeTimes;
   const distance = camera.position.length();
   const span = Math.log(hairFrameDistance) - Math.log(hairCloseDistance);
@@ -672,13 +815,43 @@ function formatTimes(times) {
   return String(Math.round(times));
 }
 
+function updateColonyScale() {
+  if (!colonyOn() || !scaleBar || !scaleLabel) return;
+  const perPixel = colonyPixelsPerUm();
+  if (!(perPixel > 0)) return;
+  const options = [
+    { um: 50, label: "50 μm" },
+    { um: 20, label: "20 μm" },
+    { um: 10, label: "10 μm" },
+  ];
+  const colonyCanvas = document.querySelector("#colony-view");
+  const width = colonyCanvas?.clientWidth || canvas.clientWidth || window.innerWidth;
+  const choice = options.find((option) => {
+    const pixels = option.um * perPixel;
+    return pixels >= 18 && pixels <= width * 0.45;
+  }) ?? options[0];
+  scaleEl.hidden = false;
+  scaleBar.hidden = false;
+  scaleLabel.hidden = false;
+  scaleLabel.textContent = choice.label;
+  scaleBar.style.width = `${THREE.MathUtils.clamp(choice.um * perPixel, 18, width * 0.45)}px`;
+}
+
 function updateZoomRead() {
   if (!zoomTimesEl || zoomCrossing) return;
+  if (colonyOn()) {
+    const times = COLONY_UM / colonyFieldUm();
+    zoomTimesEl.textContent = atMinimumZoom() ? "0" : formatTimes(times);
+    if (zoomCaptionEl) zoomCaptionEl.textContent = atMinimumZoom() ? (install ? "min zoom" : "minimum zoom") : "zoom";
+    return;
+  }
   const times = currentTimes();
   zoomTimesEl.textContent = formatTimes(times);
   if (!zoomCaptionEl) return;
-  if (atMinimumZoom() || times < 0.5) zoomCaptionEl.textContent = "minimum zoom";
-  else if (atMaximumZoom()) zoomCaptionEl.textContent = "maximum zoom";
+  const minLabel = install ? "min zoom" : "minimum zoom";
+  const maxLabel = install ? "max zoom" : "maximum zoom";
+  if (atMinimumZoom() || times < 0.5) zoomCaptionEl.textContent = minLabel;
+  else if (atMaximumZoom()) zoomCaptionEl.textContent = maxLabel;
   else zoomCaptionEl.textContent = "zoom";
 }
 
@@ -696,9 +869,9 @@ function startAutoZoom(delay = 1000, to = hairCloseDistance, pass = false) {
   const handoff = leaving.visible && loadFit === "arrive";
   const span = Math.log(from / to);
   const duration = pass
-    ? THREE.MathUtils.clamp(span * 140, 700, 1400)
+    ? THREE.MathUtils.clamp(span * 90, 420, 900)
     : handoff
-      ? THREE.MathUtils.clamp(span * 180, 1100, 2200)
+      ? THREE.MathUtils.clamp(span * 220, 1400, 2400)
       : THREE.MathUtils.clamp(span * 380, 2200, 5600);
   autoZoom = { start: performance.now() + delay, from, to, duration, handoff, pass };
 }
@@ -739,9 +912,9 @@ function setView(mode, fit = "hair") {
   viewMode = mode;
   viewReady = true;
   const hair = mode === "hair";
-  hairRing.visible = hair;
-  hairGuides.visible = hair;
-  hairPanel.hidden = !hair;
+  hairRing.visible = hair && !install;
+  hairGuides.visible = hair && !install;
+  hairPanel.hidden = !hair || install;
   hairLinkLabel.textContent = hair ? "Back" : "Hair";
   hairLink.setAttribute("aria-label", hair ? "Back to the object" : "Compare width with a hair");
   hairLink.title = hair ? "Back to the object" : "Compare this size with the width of a hair";
@@ -755,11 +928,18 @@ function setView(mode, fit = "hair") {
     maxDistance = Math.max(120, frameDistance(modelRadius, 1.28) * 2.4);
   }
 
-  const radius = hair ? HAIR_DIAMETER_A / 2 : modelRadius;
-  const margin = hair ? 1.72 : 0.72;
+  const radius = hair ? (install ? HANDOFF_UM * ANGSTROM_PER_UM / 2 : HAIR_DIAMETER_A / 2) : modelRadius;
+  // Installation cell view uses the colony camera: straight down, same fill of the circle.
+  const margin = hair ? (install ? 1.08 : 1.72) : 0.72;
   const direction = hair
-    ? new THREE.Vector3(0.12, 0.06, 1).normalize()
+    ? (install ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0.12, 0.06, 1).normalize())
     : new THREE.Vector3(0.62, 0.34, 0.9).normalize();
+  const nextFov = install && hair ? 20 : 32;
+  if (camera.fov !== nextFov) {
+    camera.fov = nextFov;
+    camera.updateProjectionMatrix();
+  }
+  camera.up.set(0, 1, 0);
   let distance = frameDistance(radius, margin);
   if (!hair && currentModel.units !== "angstrom") {
     syncClip();
@@ -785,7 +965,7 @@ function setView(mode, fit = "hair") {
 }
 
 function updateGuideFade() {
-  if (viewMode !== "hair") {
+  if (install || viewMode !== "hair") {
     guideMaterial.opacity = 0.9;
     hairGuides.visible = false;
     return;
@@ -871,7 +1051,7 @@ function updateScaleBar() {
 }
 
 function updateMarker() {
-  if (viewMode !== "hair" || showingPartMarks()) {
+  if (colonyOn() || viewMode !== "hair" || showingPartMarks()) {
     markerEl.hidden = true;
     return;
   }
@@ -907,7 +1087,7 @@ function updateHairChrome() {
   if (!viewReady) return;
   const showHair = showingHairDiameter();
   hairRing.visible = showHair;
-  hairPanel.hidden = !showHair;
+  hairPanel.hidden = !showHair || install;
   if (!showHair) hairLabel.hidden = true;
   else updateHairLabel();
 }
@@ -921,20 +1101,35 @@ function updateHairLabel() {
   const height = canvas.clientHeight || window.innerHeight;
   const rect = canvas.getBoundingClientRect();
   camera.updateMatrixWorld();
-  const edge = new THREE.Vector3(HAIR_DIAMETER_A / 2, 0, 0).applyQuaternion(camera.quaternion);
+  const edge = new THREE.Vector3(install ? -HAIR_DIAMETER_A / 2 : HAIR_DIAMETER_A / 2, 0, 0).applyQuaternion(camera.quaternion);
   const projected = edge.project(camera);
   const x = rect.left + (projected.x * 0.5 + 0.5) * width;
   const y = rect.top + (-projected.y * 0.5 + 0.5) * height;
-  const onScreen = projected.z < 1 && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  const onScreen = projected.z < 1 && y >= rect.top && y <= rect.bottom;
   if (!onScreen) {
     hairLabel.hidden = true;
     return;
   }
+  hairLabel.textContent = "human hair diameter";
   const zoomScale = hairFrameDistance / camera.position.length();
   const labelScale = THREE.MathUtils.clamp(zoomScale, 0.9, 1.7);
   hairLabel.hidden = false;
   hairLabel.style.setProperty("--marker-scale", String(labelScale));
-  hairLabel.style.transform = `translate(${x + 10 * labelScale}px, ${y}px) translateY(-50%)`;
+  const labelWidth = hairLabel.offsetWidth || 140;
+  let labelX = x + 10 * labelScale;
+  let labelY = y;
+  if (install) {
+    labelX = x + 12 * labelScale;
+    labelY = y;
+    const minX = rect.left + 16;
+    const maxInside = rect.right - 16 - labelWidth;
+    labelX = THREE.MathUtils.clamp(labelX, minX, Math.max(minX, maxInside));
+    labelY = THREE.MathUtils.clamp(labelY, rect.top + 28, rect.bottom - 28);
+  } else {
+    const maxX = window.innerWidth - 8 - labelWidth;
+    if (labelX > maxX) labelX = Math.max(8, x - 10 * labelScale - labelWidth);
+  }
+  hairLabel.style.transform = `translate(${labelX}px, ${labelY}px) translateY(-50%)`;
 }
 
 function formatSize(size) {
@@ -1068,10 +1263,30 @@ function nextOrganismStart() {
   return CHAPTER_STARTS[CHAPTERS.indexOf(next)] ?? -1;
 }
 
+function distanceForField(fieldUm) {
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  return (fieldUm * ANGSTROM_PER_UM) / (2 * Math.tan(fov / 2));
+}
+
+function enterInstallCell(fit = "hair") {
+  hideColony();
+  setView("hair", "hair");
+  hairFrameDistance = Math.max(distanceForField(HANDOFF_UM), hairCloseDistance * 1.04);
+  if (fit === "close") placeCamera(hairCloseDistance);
+  else placeCamera(hairFrameDistance);
+  updateInstallId();
+  updateScaleLadder();
+  updateZoomRead();
+}
+
 function zoomIntoModel(index) {
   if (index < 0) return;
+  stopAutoZoom();
+  stopTour();
+  if (install && colonyOn()) hideColony();
   if (index === modelIndex) {
-    if (biggerThanHair()) setView("full");
+    if (install) enterInstallCell("close");
+    else if (biggerThanHair()) setView("full");
     else setView("hair", "close");
     return;
   }
@@ -1092,6 +1307,7 @@ function placeCamera(distance) {
 }
 
 function applyLoadedView() {
+  if (install && loadFit !== "start") hideColony();
   if (
     loadFit === "object"
     || ((loadFit === "start" || loadFit === "arrive" || loadFit === "close" || loadFit === "back") && biggerThanHair())
@@ -1105,7 +1321,7 @@ function applyLoadedView() {
   setView("hair", "hair");
   if (rungHere() > 0) {
     const far = carryDistance > hairCloseDistance * 1.02 ? carryDistance : sizeFarDistance();
-    hairFrameDistance = Math.max(far, hairCloseDistance * 1.04);
+    hairFrameDistance = Math.max(far, partArriveDistance(), hairCloseDistance * 1.04);
   }
 
   if (loadFit === "close" || loadFit === "back") {
@@ -1121,17 +1337,28 @@ function applyLoadedView() {
 
   if (loadFit === "arrive") {
     const from = carryDistance > 0 ? carryDistance : hairFrameDistance;
-    if (from > hairFrameDistance) hairFrameDistance = from;
-    placeCamera(Math.max(from, hairCloseDistance));
+    const start = rungHere() > 0 ? Math.max(from, partArriveDistance()) : from;
+    if (start > hairFrameDistance) hairFrameDistance = start;
+    placeCamera(Math.max(start, hairCloseDistance));
     carryDistance = 0;
-    startAutoZoom(280);
+    startAutoZoom(80);
+    if (autoZoom) beginArriveScale();
     return;
   }
 
   carryDistance = 0;
   updateHairChrome();
   clearLeaving();
-  if (loadFit === "start") startAutoZoom();
+  if (loadFit === "start") {
+    if (install) {
+      showColony(1);
+      updateInstallId();
+      updateScaleLadder();
+      updateZoomRead();
+      updateColonyScale();
+      if (tourOn) startColonyTour();
+    } else startAutoZoom();
+  }
 }
 
 function enterScale(index, fit) {
@@ -1172,6 +1399,13 @@ function maybeCrossScale(zoomingIn) {
     return true;
   }
   if (!zoomingIn && here === 0 && viewMode === "hair" && framedFar()) {
+    if (install) {
+      showColony(colonyHandoffZoom());
+      updateInstallId();
+      updateScaleLadder();
+      updateZoomRead();
+      updateColonyScale();
+    }
     return true;
   }
   if (!zoomingIn && here === 0 && viewMode !== "hair" && framedFar() && hairIsStart()) {
@@ -1183,8 +1417,17 @@ function maybeCrossScale(zoomingIn) {
 
 function zoomBy(factor) {
   stopAutoZoom();
+  stopColonyTour();
   stopTour();
   holdStill();
+  if (colonyOn()) {
+    zoomColony(factor);
+    updateInstallId();
+    updateScaleLadder();
+    updateZoomRead();
+    updateColonyScale();
+    return;
+  }
   const zoomingIn = factor < 1;
   if (zoomingIn && (canPassThrough() ? framedPast() : framedClose())) {
     if (maybeCrossScale(true)) return;
@@ -1249,12 +1492,12 @@ canvas.addEventListener(
   "wheel",
   (event) => {
     event.preventDefault();
-    zoomBy(event.deltaY > 0 ? (canPassThrough() ? 1.28 : 1.2) : framedClose() && canPassThrough() ? 0.84 : 0.92);
+    zoomBy(event.deltaY > 0 ? (canPassThrough() ? 1.28 : 1.2) : framedClose() && canPassThrough() ? 0.72 : canPassThrough() ? 0.86 : 0.92);
   },
   { passive: false },
 );
 
-zoomIn.addEventListener("click", () => zoomBy(framedClose() && canPassThrough() ? 0.74 : 0.82));
+zoomIn.addEventListener("click", () => zoomBy(framedClose() && canPassThrough() ? 0.62 : 0.82));
 zoomOut.addEventListener("click", () => zoomBy(1.36));
 hairLink.addEventListener("click", () => setView(viewMode === "hair" ? "full" : "hair", "hair"));
 
@@ -1296,6 +1539,7 @@ function addPartMarks(root) {
 }
 
 function showingPartMarks() {
+  if (colonyOn()) return false;
   if (!partMarks.length) return false;
   if (viewMode === "hair") return framedClose() && camera.position.length() >= hairCloseDistance * 0.92;
   return true;
@@ -1426,6 +1670,7 @@ function showModel(index, options = {}) {
       protein.add(gltf.scene);
       applyLoadedView();
       handoffPending = false;
+      if (loadFit === "arrive") leaving.visible = false;
       maybeClearLeaving();
       prefetchChapterSizes();
       zoomCrossing = false;
@@ -1457,6 +1702,18 @@ function startFromHash() {
   return { index: start + offset, fit: offset > 0 ? "close" : "start" };
 }
 
+if (install) {
+  startInstallColony(document.querySelector("#colony-view"), {
+    onEnterCell() {
+      enterInstallCell("hair");
+      if (tourOn) startAutoZoom(400);
+    },
+    onLeave() {
+      stopTour();
+    },
+  });
+}
+
 const boot = startFromHash();
 showModel(boot.index, { fit: boot.fit });
 tryOpenRefFromHash();
@@ -1474,8 +1731,11 @@ function tick(now) {
   stepAutoZoom(now);
   stepAutoSpin(now);
   if (leaving.visible) leaving.quaternion.copy(protein.quaternion);
+  updateLeavingFade();
+  updateArriveScale();
   maybeClearLeaving();
   updateHairChrome();
+  updateInstallId();
   if (hairRing.visible) {
     hairRing.quaternion.copy(camera.quaternion);
   }
@@ -1486,6 +1746,7 @@ function tick(now) {
   updatePartMarks();
   updateGuideFade();
   updateZoomRead();
+  if (colonyOn()) updateColonyScale();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
