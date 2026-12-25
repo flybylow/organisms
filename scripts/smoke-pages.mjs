@@ -26,6 +26,7 @@ async function hidden(page, sel) {
 }
 
 async function checkViewer(page) {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   if (await page.locator("html.install").count()) fail("/ has html.install");
   await visible(page, "#view");
@@ -36,17 +37,23 @@ async function checkViewer(page) {
   await visible(page, "#chapter-jump-trigger");
   await visible(page, "#chapter-organism");
   const organismSubtitle = ((await page.locator("#chapter-organism").innerText()) || "").replace(/\s+/g, " ").trim();
-  if (organismSubtitle !== "Specimen view. Hand dial or hand zoom.") {
-    fail(`Organisms subtitle should say specimen view, got ${organismSubtitle}`);
+  if (/Specimen view|Hand dial or hand zoom/i.test(organismSubtitle)) {
+    fail(`Organisms subtitle should stay the scientific name, got ${organismSubtitle}`);
   }
-  await visible(page, "#viewer-more-hit");
+  if (!/Shewanella/i.test(organismSubtitle)) fail(`Organisms subtitle missing scientific name, got ${organismSubtitle}`);
+  if (await page.locator("#viewer-more-hit").count()) fail("More info control should be gone");
   await visible(page, "#title-colour-cover");
   await visible(page, "#title-parts");
   await visible(page, "#parts-cards");
   await visible(page, ".title-parts .part-card-shot");
-  await page.locator("#viewer-more-hit").click();
-  await visible(page, "#more-name");
+  await visible(page, "#viewer-admin-hit");
+  if (((await page.locator("#viewer-admin-hit").textContent()) || "").trim() !== "Info") {
+    fail("Organisms corner control should say Info");
+  }
+  await hidden(page, "#viewer-admin");
+  await page.locator("#viewer-admin-hit").click();
   await visible(page, "#viewer-admin");
+  await visible(page, "#more-name");
   await page.locator("#viewer-admin-done").click();
   await hidden(page, "#viewer-admin");
   await page.locator("#viewer-admin-hit").click();
@@ -192,6 +199,12 @@ async function checkZoomInstall(page) {
   if (startTimes !== "0") fail(`installation should start at zoom 0, got ${startTimes}`);
   const startCaption = ((await page.locator("#zoom-caption").textContent()) || "").trim().toLowerCase();
   if (startCaption !== "min zoom") fail(`installation should start at min zoom, caption is ${startCaption}`);
+  await page.waitForTimeout(4500);
+  await visible(page, "#colony-view");
+  const heldKind = ((await page.locator("#install-kind").textContent()) || "").trim().toLowerCase();
+  const heldTimes = ((await page.locator("#zoom-times").textContent()) || "").trim();
+  if (heldKind !== "colony") fail(`installation should stay on the colony, got ${heldKind}`);
+  if (heldTimes !== "0") fail(`installation should stay at zoom 0, got ${heldTimes}`);
   await page.waitForFunction(
     () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
     { timeout: 45000 },

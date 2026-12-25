@@ -77,7 +77,6 @@ const zoomCaptionEl = document.querySelector("#zoom-caption");
 const viewerAdmin = document.querySelector("#viewer-admin");
 const viewerAdminHit = document.querySelector("#viewer-admin-hit");
 const viewerAdminDone = document.querySelector("#viewer-admin-done");
-const viewerMoreHit = document.querySelector("#viewer-more-hit");
 let partMarks = [];
 const sizeUmByUrl = new Map();
 let zoomCrossing = false;
@@ -104,7 +103,6 @@ function isInstall() {
 const install = isInstall();
 if (install) {
   document.documentElement.classList.add("install");
-  tourOn = true;
   document.querySelectorAll(".view-switch a").forEach((link) => {
     if (link.getAttribute("href") === "/?install=1") link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -498,7 +496,6 @@ function setViewerAdmin(open, { focusMore = false } = {}) {
 }
 
 viewerAdminHit?.addEventListener("click", () => setViewerAdmin(Boolean(viewerAdmin?.hidden)));
-viewerMoreHit?.addEventListener("click", () => setViewerAdmin(true, { focusMore: true }));
 viewerAdminDone?.addEventListener("click", () => setViewerAdmin(false));
 
 document.addEventListener("keydown", (event) => {
@@ -537,9 +534,9 @@ function updateTitleHeader() {
   updateChapterJump();
   const org = organismIndexOf(currentModel);
   modelCount.textContent = org < 0 ? "" : `${org + 1} / ${ORGANISMS.length}`;
-  chapterOrganismEl.innerHTML = "Specimen view.<br />Hand dial or hand zoom.";
-  chapterOrganismEl.hidden = false;
-  chapterOrganismEl.style.fontStyle = "normal";
+  const organismName = chapter.organism || "";
+  chapterOrganismEl.innerHTML = organismName ? `<em>${organismName}</em>` : "";
+  chapterOrganismEl.hidden = !organismName || chapter.id === "also";
   const redundantTitle =
     currentModel.viewType === "WHOLE CELL" || currentModel.title === chapter.title;
   titleEl.hidden = redundantTitle;
@@ -1421,23 +1418,12 @@ function applyLoadedView() {
   clearLeaving();
   if (loadFit === "start") {
     if (install) {
-      if (chapterHop) {
-        chapterHop = false;
-        hideColony();
-        stopColonyTour();
-        tourOn = true;
-        updateInstallId();
-        updateScaleLadder();
-        updateZoomRead();
-        startChapterHopZoom();
-      } else {
-        showColony(1);
-        updateInstallId();
-        updateScaleLadder();
-        updateZoomRead();
-        updateColonyScale();
-        if (tourOn) startColonyTour();
-      }
+      chapterHop = false;
+      showColony(1);
+      updateInstallId();
+      updateScaleLadder();
+      updateZoomRead();
+      updateColonyScale();
     } else if (chapterHop) {
       chapterHop = false;
       startChapterHopZoom();

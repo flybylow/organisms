@@ -79,25 +79,6 @@ main {
   box-shadow: inset 0 0 0 1px rgba(18, 16, 14, 0.35);
 }
 
-.title-more {
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: 11px/1.3 "Avenir Next", "Segoe UI", sans-serif;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  text-align: left;
-}
-
-.title-more:hover,
-.title-more:focus-visible {
-  color: var(--accent);
-  outline: none;
-}
-
 .title-parts {
   margin-top: 6px;
   padding-top: 6px;
@@ -334,7 +315,7 @@ h1[hidden] {
 
 .chapter-organism {
   color: var(--muted);
-  font: 12px/1.35 "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  font: italic 12px/1.35 "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
 }
 
 .chapter-organism[hidden] {

@@ -1,6 +1,6 @@
 # Real microscopy & video references
 
-The viewer’s **Compare** strip (left panel, above **More info**) lists microscope stills and embedded videos that sit next to the 3D models. Data lives in `src/media-references.json`; editorial notes and the full table are in Notion:
+The viewer’s **Media** strip (left panel, under the parts) lists microscope stills and embedded videos that sit next to the 3D models. Data lives in `src/media-references.json`; editorial notes and the full table are in Notion:
 
 [Microscopy & video references — real visuals, growth & replication](https://app.notion.com/p/43b9229a2a2381119dcaefcef6958524)
 
