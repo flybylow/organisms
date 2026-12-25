@@ -6,6 +6,7 @@ import { createRng } from "./rng.js";
 import { LOOKS } from "./looks.js";
 import { buildPanel, defaultsOf } from "./panel.js";
 import { SCENES, findScene } from "./scenes/index.js";
+import { startDial } from "./dial.js";
 
 function flag(key) {
   const fromSearch = new URLSearchParams(location.search).get(key);
@@ -65,17 +66,18 @@ const statIron = document.querySelector("#stat-iron");
 const kioskSeed = document.querySelector("#kiosk-seed");
 const kioskSeedRead = document.querySelector("#kiosk-seed-read");
 const kioskClock = document.querySelector("#kiosk-clock");
+const kioskDial = document.querySelector("#kiosk-dial");
 const kioskPhase = document.querySelector("#kiosk-phase");
 const kioskAdmin = document.querySelector("#kiosk-admin");
 const kioskAdminHit = document.querySelector("#kiosk-admin-hit");
 const kioskAdminDone = document.querySelector("#kiosk-admin-done");
 const kioskStatsBtn = document.querySelector("#kiosk-stats");
 const scopeAdminBtn = document.querySelector("#scope-admin");
-const viewSwitch = document.querySelector(".view-switch");
-const viewModeBtns = [...document.querySelectorAll("[data-view-mode]")];
 const scopeHud = document.querySelector("#scope-hud");
 const kioskLookBtns = [...document.querySelectorAll("[data-look]")];
 const kioskFs = document.querySelector("#kiosk-fs");
+const scopeZoomIn = document.querySelector("#scope-zoom-in");
+const scopeZoomOut = document.querySelector("#scope-zoom-out");
 
 
 const stage = new Stage(canvas);
@@ -103,6 +105,8 @@ function start(id, keepParams = false) {
     if (install) {
       params.look = "wild";
       params.showStates = true;
+      // Kiosk story: faster lag → boom so division reads on camera / in clips.
+      params.timeScale = 12;
     }
   }
   def = next;
@@ -121,7 +125,6 @@ function start(id, keepParams = false) {
   stage.onFrame = frame;
   buildPanel(controlsEl, def.params, params, changed);
   scene.draw();
-  syncViewSwitch();
   syncKiosk();
   if (install) {
     setRunning(true);
@@ -292,29 +295,6 @@ stage.onView = () => {
 
 function sceneFromHash() {
   return new URLSearchParams(location.hash.slice(1)).get("scene") ?? SCENES[0].id;
-}
-
-function setInstallMode(on) {
-  const url = new URL(location.href);
-  if (on) url.searchParams.set("install", "1");
-  else url.searchParams.delete("install");
-  location.assign(`${url.pathname}${url.search}${url.hash}`);
-}
-
-function syncViewSwitch() {
-  const current = install ? "install" : "scope";
-  viewSwitch?.querySelectorAll("a").forEach((link) => {
-    const view = link.dataset.view;
-    if (!view) {
-      link.removeAttribute("aria-current");
-      return;
-    }
-    if (view === current) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-  viewModeBtns.forEach((btn) => {
-    btn.setAttribute("aria-pressed", String(btn.dataset.viewMode === current));
-  });
 }
 
 function syncKiosk() {
@@ -559,12 +539,6 @@ kioskY?.addEventListener("input", () => {
 kioskAdminHit?.addEventListener("click", () => setAdmin(kioskAdmin?.hidden));
 scopeAdminBtn?.addEventListener("click", () => setAdmin(kioskAdmin?.hidden));
 kioskAdminDone?.addEventListener("click", () => setAdmin(false));
-viewModeBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const next = btn.dataset.viewMode === "install";
-    if (next !== install) setInstallMode(next);
-  });
-});
 kioskStatsBtn?.addEventListener("click", () => setStats(scopeHud?.hidden));
 kioskLookBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -587,13 +561,32 @@ kioskSeed?.addEventListener("change", () => {
   changed({ key: "seed", rebuild: true });
 });
 bindFullscreen();
+
+const ZOOM_STEP = 1.08;
+scopeZoomIn?.addEventListener("click", () => stage.zoomBy(1 / ZOOM_STEP));
+scopeZoomOut?.addEventListener("click", () => stage.zoomBy(ZOOM_STEP));
+
 if (install) {
   keepAwake();
   bindVisualViewport();
   loadDishOffset();
+  startDial({
+    min: stage.minZoom,
+    max: stage.maxZoom,
+    onZoom(z) {
+      stage.setZoom(z);
+    },
+    onStatus(on, pad) {
+      if (!kioskDial) return;
+      if (!on) {
+        kioskDial.textContent = "dial —";
+        return;
+      }
+      const a = pad?.axes?.[0];
+      kioskDial.textContent = Number.isFinite(a) ? `dial ${a.toFixed(2)}` : "dial on";
+    },
+  });
 }
-syncViewSwitch();
-
 start(sceneFromHash());
 
 // Handy from the browser console: scope.params, scope.stage

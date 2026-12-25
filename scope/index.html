@@ -51,7 +51,9 @@
 
       <nav class="view-switch" aria-label="View">
         <a href="/">Organisms</a>
-        <a href="/scope/" data-view="scope">Microscope</a>
+        <a href="/scope/" aria-current="page">Colony</a>
+        <a href="/?install=1">Installation</a>
+        <a href="/ring/">Ring</a>
       </nav>
 
       <aside class="kiosk" id="kiosk" aria-label="Colour legend">
@@ -66,16 +68,8 @@
           <button type="button" id="kiosk-pause">Pause</button>
           <button type="button" id="kiosk-reset">Reset</button>
         </div>
-        <div class="kiosk-block">
-          <span class="kiosk-label">View</span>
-          <div class="kiosk-look" role="group" aria-label="View">
-            <button type="button" data-view-mode="scope">Microscope</button>
-            <button type="button" data-view-mode="install">Installation</button>
-          </div>
-        </div>
-        <a class="kiosk-zoom-install" href="/?install=1">Zoom installation</a>
         <button type="button" class="install-only" id="kiosk-stats" aria-pressed="false">Show stats</button>
-        <label class="kiosk-line">
+        <label class="kiosk-line install-only">
           <span class="kiosk-label">Zoom</span>
           <span class="kiosk-value" id="kiosk-zoom-read">1.0×</span>
           <input id="kiosk-zoom" type="range" min="1" max="8" step="0.1" value="1" />
@@ -114,6 +108,7 @@
           </span>
           <input id="kiosk-seed" type="range" min="1" max="99" step="1" value="7" />
         </label>
+        <span class="kiosk-clock" id="kiosk-dial">dial —</span>
         <span class="kiosk-clock" id="kiosk-clock">0:00.0</span>
         <div class="kiosk-row">
           <button type="button" class="kiosk-fs" id="kiosk-fs">Full screen</button>
@@ -127,6 +122,11 @@
           <span id="scale-label">10 µm</span>
           <span class="kiosk-phase" id="kiosk-phase">Lag</span>
         </span>
+      </div>
+
+      <div class="scope-zoom" role="group" aria-label="Zoom">
+        <button type="button" id="scope-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="scope-zoom-in" aria-label="Zoom in">+</button>
       </div>
       <aside class="scope-hud" id="scope-hud" hidden>
         <div class="scope-stack">

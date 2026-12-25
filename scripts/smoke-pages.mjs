@@ -34,11 +34,35 @@ async function checkViewer(page) {
   await visible(page, "#next-model");
   await visible(page, "#chapter-jump-current");
   await visible(page, "#chapter-jump-trigger");
+  await visible(page, "#chapter-organism");
+  const organismSubtitle = ((await page.locator("#chapter-organism").innerText()) || "").replace(/\s+/g, " ").trim();
+  if (organismSubtitle !== "Specimen view. Hand dial or hand zoom.") {
+    fail(`Organisms subtitle should say specimen view, got ${organismSubtitle}`);
+  }
+  await visible(page, "#viewer-more-hit");
+  await visible(page, "#title-colour-cover");
+  await visible(page, "#title-parts");
+  await visible(page, "#parts-cards");
+  await visible(page, ".title-parts .part-card-shot");
+  await page.locator("#viewer-more-hit").click();
+  await visible(page, "#more-name");
+  await visible(page, "#viewer-admin");
+  await page.locator("#viewer-admin-done").click();
+  await hidden(page, "#viewer-admin");
+  await page.locator("#viewer-admin-hit").click();
+  await visible(page, "#viewer-admin");
   await visible(page, "#parts");
   await visible(page, "#hair-panel");
   await visible(page, "#scale-ladder");
+  await visible(page, ".viewer-admin .more summary");
   await visible(page, ".view-switch");
-  if (await page.locator('.view-switch a[href="/ring/"]').count()) fail("Organisms view switch should stay Organisms and Microscope");
+  await visible(page, '.view-switch a[href="/"]');
+  await visible(page, '.view-switch a[href="/scope/"]');
+  await visible(page, '.view-switch a[href="/?install=1"]');
+  await visible(page, '.view-switch a[href="/ring/"]');
+  if (((await page.locator('.view-switch a[href="/scope/"]').textContent()) || "").trim() !== "Colony") {
+    fail("Organisms switch should name /scope/ Colony");
+  }
   await visible(page, "#zoom-read");
   await page.waitForFunction(
     () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
@@ -84,7 +108,7 @@ async function checkViewer(page) {
   await page.waitForTimeout(400);
   const next = (await page.locator("#chapter-jump-current").textContent())?.trim();
   if (next !== "Geobacter") fail(`organism next should be Geobacter, got ${next}`);
-  await page.locator(".part-card").first().click();
+  await page.locator(".part-card", { hasText: /OmcS/i }).click();
   await page.waitForFunction(() => /OmcS/i.test(document.title), { timeout: 10000 });
   if (!/OmcS/i.test(await page.title())) fail(`expected OmcS after part click, got ${await page.title()}`);
   await page.waitForFunction(
@@ -93,6 +117,7 @@ async function checkViewer(page) {
   );
   const continued = Number((await page.locator("#zoom-times").textContent()) || "0");
   if (!(continued >= 20)) fail(`part zoom should continue from the previous zoom, got ${continued}`);
+  await page.locator("#viewer-admin-hit").click();
   await page.waitForFunction(
     () => /nm|Å/.test(document.querySelector("#scale-label")?.textContent || ""),
     { timeout: 15000 },
@@ -115,8 +140,13 @@ async function checkScope(page) {
   await visible(page, "#pause");
   await visible(page, ".bar");
   await visible(page, ".view-switch");
-  if (await page.locator('.view-switch a[href="/ring/"]').count()) fail("Microscope view switch should stay Organisms and Microscope");
+  await visible(page, '.view-switch a[href="/"]');
+  await visible(page, '.view-switch a[href="/scope/"]');
+  await visible(page, '.view-switch a[href="/?install=1"]');
+  await visible(page, '.view-switch a[href="/ring/"]');
   await visible(page, "#scope-admin");
+  await visible(page, "#scope-zoom-in");
+  await visible(page, "#scope-zoom-out");
   await hidden(page, "#kiosk");
   await hidden(page, "#kiosk-admin");
   const box = await page.locator("#view").boundingBox();
@@ -129,19 +159,20 @@ async function checkScope(page) {
   if ((await page.locator("#pause").textContent())?.trim() !== "Play") fail("pause on /scope/ did not become Play");
   await page.locator("#scope-admin").click();
   await visible(page, "#kiosk-admin");
+  await hidden(page, "#kiosk-zoom");
   await hidden(page, "#kiosk-diameter");
   await page.locator("#kiosk-admin-done").click();
   await hidden(page, "#kiosk-admin");
-  if (await page.locator('.view-switch a[href="/?install=1"]').count()) fail("Installation should stay behind admin");
-  await page.locator("#scope-admin").click();
-  await visible(page, "#kiosk-admin");
-  await page.locator('.kiosk-zoom-install').click();
+  await page.locator('.view-switch a[href="/?install=1"]').click();
   await page.waitForURL((url) => url.pathname === "/" && url.searchParams.get("install") === "1");
-  if (!(await page.locator("html.install").count())) fail("Admin should open the zoom installation");
+  if (!(await page.locator("html.install").count())) fail("Installation switch should open the zoom installation");
   await visible(page, "#zoom-read");
+  if ((await page.locator('.view-switch a[href="/?install=1"]').getAttribute("aria-current")) !== "page") {
+    fail("Installation should be current on /?install=1");
+  }
   await page.locator('.view-switch a[href="/scope/"]').click();
   await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/scope" && url.searchParams.get("install") !== "1");
-  if (await page.locator("html.install").count()) fail("Microscope switch should leave installation");
+  if (await page.locator("html.install").count()) fail("Colony switch should leave installation");
   await visible(page, ".lead");
 }
 
@@ -165,8 +196,15 @@ async function checkZoomInstall(page) {
     () => !document.querySelector("#scale-note")?.textContent?.includes("Measuring"),
     { timeout: 45000 },
   );
-  await visible(page, "#scale-ladder");
-  if (await page.locator('.view-switch a[href="/?install=1"]').count()) fail("installation view switch should leave Installation behind admin");
+  await hidden(page, ".lead");
+  await hidden(page, "#scale-ladder");
+  await visible(page, '.view-switch a[href="/"]');
+  await visible(page, '.view-switch a[href="/scope/"]');
+  await visible(page, '.view-switch a[href="/?install=1"]');
+  await visible(page, '.view-switch a[href="/ring/"]');
+  if ((await page.locator('.view-switch a[href="/?install=1"]').getAttribute("aria-current")) !== "page") {
+    fail("installation should mark Installation current");
+  }
   await page.waitForFunction(
     () => ![...document.querySelectorAll("#scale-ladder .scale-size")].some((el) => (el.textContent || "").includes("…")),
     { timeout: 45000 },
@@ -186,7 +224,12 @@ async function checkZoomInstall(page) {
   if (Math.abs(box.x - viewBox.x) > 1 || Math.abs(box.y - viewBox.y) > 1 || Math.abs(box.width - viewBox.width) > 1 || Math.abs(box.height - viewBox.height) > 1) {
     fail(`colony and hair canvases should share one circle, colony ${box.x},${box.y} ${box.width}×${box.height}, hair ${viewBox.x},${viewBox.y} ${viewBox.width}×${viewBox.height}`);
   }
-  await page.locator("#scale-ladder button", { hasText: "Shewanella" }).first().click();
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll("#scale-ladder button")].find((el) =>
+      el.textContent.includes("Shewanella"),
+    );
+    btn?.click();
+  });
   await page.waitForFunction(() => document.querySelector("#colony-view")?.hidden, { timeout: 5000 });
   const cellKind = ((await page.locator("#install-kind").textContent()) || "").trim().toLowerCase();
   const cellName = ((await page.locator("#install-name").textContent()) || "").trim();
@@ -231,7 +274,13 @@ async function checkRing(page) {
   await page.locator("#ring-admin-done").click();
   await hidden(page, "#ring-admin");
   await visible(page, ".view-switch");
-  if (await page.locator('.view-switch a[href="/ring/"]').count()) fail("ring view switch should stay Organisms and Microscope");
+  await visible(page, '.view-switch a[href="/"]');
+  await visible(page, '.view-switch a[href="/scope/"]');
+  await visible(page, '.view-switch a[href="/?install=1"]');
+  await visible(page, '.view-switch a[href="/ring/"]');
+  if ((await page.locator('.view-switch a[href="/ring/"]').getAttribute("aria-current")) !== "page") {
+    fail("ring switch should mark Ring current");
+  }
 }
 
 async function checkInstall(page) {
@@ -261,6 +310,9 @@ async function checkInstall(page) {
   await visible(page, "#kiosk-x");
   await visible(page, "#kiosk-y");
   await visible(page, "#kiosk-zoom-read");
+  await visible(page, "#kiosk-dial");
+  const dial = ((await page.locator("#kiosk-dial").textContent()) || "").trim();
+  if (!/^dial/.test(dial)) fail(`admin should show dial status, got ${dial}`);
   await visible(page, "#kiosk-fs");
   await visible(page, "#kiosk-stats");
   await page.locator("#kiosk-stats").click();
@@ -329,6 +381,9 @@ async function checkInstall(page) {
 
 const browser = await chromium.launch({ headless: true, channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.addInitScript(() => {
+  navigator.getGamepads = () => [];
+});
 try {
   await checkViewer(page);
   await checkScope(page);

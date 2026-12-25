@@ -98,7 +98,7 @@ export function sideReach(g) {
  * subunits. S2 leans outward and toward the next. Node roughens the skin.
  * Peg is a separate printable box on the hole axis.
  */
-export function foxMesh(g) {
+export function foxMesh(g, opts = {}) {
   const reach = g.snout;
   const lean = g.ears;
   const lumps = g.lumps;
@@ -123,6 +123,12 @@ export function foxMesh(g) {
     d += (0.08 + lumps * 0.7) * n;
     return d;
   });
+
+  if (opts.peg === false) {
+    body.computeVertexNormals();
+    body.computeBoundingBox();
+    return body;
+  }
 
   const peg = pegGeometry();
   const geo = mergeGeometries(

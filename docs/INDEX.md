@@ -14,7 +14,9 @@
 - [versions.md](versions.md) — viewer release labels (0.0.1 vs 0.2.0), git SHAs, board vs deploy.
 - [chapter-cells.md](chapter-cells.md) — procedural whole-cell meshes, rebuild command, printing note.
 - [real-microscopy.md](real-microscopy.md) — Compare strip, overlay, `media-references.json`, Notion link.
-- [microscope.md](microscope.md) — `/scope/` page: simulated dish scenes (Shewanella colony), how scenes are built and added; `?install=1` kiosk.
-- [ring.md](ring.md) — `/ring/` FlgH subunit from the L-ring papers, row and closed ring. Not the kiosk.
+- [views.md](views.md) — Organisms, Colony, Installation, Ring: four destinations, do not mix.
+- [microscope.md](microscope.md) — `/scope/` Colony: simulated dish scenes (Shewanella), how scenes are built and added; `/scope/?install=1` is the Petri hood layout, not the zoom installation.
+- [dial.md](dial.md) — 10 kΩ pot on ESP32-S3 USB HID, Gamepad API → Zoom on `/scope/?install=1`.
+- [ring.md](ring.md) — `/ring/` FlgH subunit from the L-ring papers, row and closed ring. Print coupon (heads on two disks) is in `~/dev/stepper/flagellar-motor`, not this repo.
 - [fox-head-prd.md](fox-head-prd.md) — PRD (24 Dec 2026): fox-head ID from 7CGO, how subunits look into each other in life, photo isolations as ring bases, launch for the next `/ring/` build.
 - [layer-clutch.md](layer-clutch.md) — Option A pin clutch in `/ring/`: pin in drives the fox-head ring, pin out parks it.

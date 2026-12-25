@@ -9,6 +9,7 @@ Use this before comparing **live** vs **local** or cutting board footage.
 | --- | --- | --- | --- |
 | **0.0.1** | `cd55196` and earlier | Chapter dropdown; **Prev/Next** walk **28 steps**; `1 / 28`; **WHOLE CELL** line; **Compare** inside header; corner source line | Was live on wildcultures.vercel.app **22 Dec 2026** (deploy lag) |
 | **0.2.0** | `2ee817f` | Title row: dropdown + **`1 / 5` organisms** + **← →**; **Parts** cards; fact widget; **Media** tray under header; `/scope/` dish; smoke tests | `main` on GitHub; use `npm run dev` until Vercel redeploys |
+| **0.2.1** | (this deploy) | **Installation** zoom path; **View** switch docs; header copy *Specimen view · Hand dial or hand zoom*; **Colony** dial hook (`src/scope/dial.js`); ring tweaks; expanded smoke (`/?install=1`, `/ring/`) | wildcultures.vercel.app after `main` push |
 
 ## How to read the header (0.2.0)
 
@@ -18,7 +19,7 @@ Use this before comparing **live** vs **local** or cutting board footage.
 | `n / 5` | Which **organism** (five chapters, excluding “Also”) |
 | ← → | Previous / next **organism**, not step |
 | Scale list and parts cards | Hair, whole cell, then parts from large to small. Zoom and part clicks follow that order, starting from the previous zoom. |
-| View switch | Organisms, Microscope. Installation stays behind Admin. The ring lab stays at `/ring/`. |
+| View switch | Organisms, Colony, Installation, Ring. Separate pages, see [views.md](views.md). |
 | Media | External refs (microscopy, film, links) for current step |
 
 ## Wild Cultures board (separate repo)

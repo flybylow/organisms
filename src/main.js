@@ -46,9 +46,6 @@ const markerEl = document.querySelector("#marker");
 const hairLabel = document.querySelector("#hair-label");
 const zoomIn = document.querySelector("#zoom-in");
 const zoomOut = document.querySelector("#zoom-out");
-const viewerAdminHit = document.querySelector("#viewer-admin-hit");
-const viewerAdmin = document.querySelector("#viewer-admin");
-const viewerAdminDone = document.querySelector("#viewer-admin-done");
 const installId = document.querySelector("#install-id");
 const installKind = document.querySelector("#install-kind");
 const installName = document.querySelector("#install-name");
@@ -65,6 +62,8 @@ const scaleNoteEl = document.querySelector("#scale-note");
 const factSizeEl = document.querySelector("#fact-size");
 const colourNoteEl = document.querySelector("#colour-note");
 const colourSwatch = document.querySelector("#colour-swatch");
+const titleColourCover = document.querySelector("#title-colour-cover");
+const titlePartsEl = document.querySelector("#title-parts");
 const partMarksEl = document.querySelector("#part-marks");
 const partLinesEl = document.querySelector("#part-lines");
 const chapterTrigger = document.querySelector("#chapter-jump-trigger");
@@ -75,6 +74,10 @@ const partsCardsEl = document.querySelector("#parts-cards");
 const scaleLadderEl = document.querySelector("#scale-ladder");
 const zoomTimesEl = document.querySelector("#zoom-times");
 const zoomCaptionEl = document.querySelector("#zoom-caption");
+const viewerAdmin = document.querySelector("#viewer-admin");
+const viewerAdminHit = document.querySelector("#viewer-admin-hit");
+const viewerAdminDone = document.querySelector("#viewer-admin-done");
+const viewerMoreHit = document.querySelector("#viewer-more-hit");
 let partMarks = [];
 const sizeUmByUrl = new Map();
 let zoomCrossing = false;
@@ -86,6 +89,11 @@ let viewReady = false;
 let handoffPending = false;
 let arriveScaleFrom = 1;
 let leavingFadeStart = 0;
+let chapterHop = false;
+
+const CHAPTER_HAIR_HOLD_MS = 520;
+const CHAPTER_ZOOM_MIN_MS = 160;
+const CHAPTER_ZOOM_MAX_MS = 320;
 
 function isInstall() {
   const search = new URLSearchParams(location.search).get("install");
@@ -97,6 +105,10 @@ const install = isInstall();
 if (install) {
   document.documentElement.classList.add("install");
   tourOn = true;
+  document.querySelectorAll(".view-switch a").forEach((link) => {
+    if (link.getAttribute("href") === "/?install=1") link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
 }
 
 function holdStill() {
@@ -264,9 +276,9 @@ function chapterLadder(model = currentModel) {
 }
 
 function partsOf(model) {
-  return chapterLadder(model)
-    .slice(1)
-    .map((entry) => entry.model);
+  const ladder = chapterLadder(model);
+  if (ladder.length <= 1) return [];
+  return ladder.map((entry) => entry.model);
 }
 
 function measureLongestA(root, model) {
@@ -320,6 +332,36 @@ function updateScaleLadder() {
     });
     colony.append(colonyBtn);
     rows.push(colony);
+    for (const chapter of ORGANISMS) {
+      const chapterIndex = CHAPTERS.indexOf(chapter);
+      const startIndex = CHAPTER_STARTS[chapterIndex];
+      if (startIndex < 0) continue;
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.modelIndex = String(startIndex);
+      const onWhole = !onColony && startIndex === modelIndex && currentModel.stepIndex === 0;
+      button.setAttribute("aria-current", onWhole ? "true" : "false");
+      button.innerHTML = `<span class="scale-name">${chapter.title}</span><span class="scale-size">${formatLadderSize(knownSizeUm(MODELS[startIndex]))}</span><span class="scale-times">${onWhole ? "start" : ""}</span>`;
+      button.addEventListener("click", () => zoomIntoModel(startIndex));
+      item.append(button);
+      rows.push(item);
+    }
+    for (const rung of chapterLadder()) {
+      if (rung.model.stepIndex === 0) continue;
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.modelIndex = String(rung.index);
+      const current = !onColony && rung.index === modelIndex;
+      button.setAttribute("aria-current", current ? "true" : "false");
+      button.innerHTML = `<span class="scale-name">${rung.model.title}</span><span class="scale-size">${formatLadderSize(rung.sizeUm)}</span><span class="scale-times">${formatLadderTimes(rung.sizeUm)}</span>`;
+      button.addEventListener("click", () => zoomIntoModel(rung.index));
+      item.append(button);
+      rows.push(item);
+    }
+    scaleLadderEl.replaceChildren(...rows);
+    return;
   } else {
     hairBtn.setAttribute("aria-current", onHair ? "true" : "false");
     hairBtn.innerHTML = `<span class="scale-name">a hair</span><span class="scale-size">human hair diameter</span><span class="scale-times">${hairStart ? "0 · start" : "0"}</span>`;
@@ -352,11 +394,13 @@ function updateScaleLadder() {
 }
 
 function showOrganism(delta) {
+  stopAutoZoom();
+  stopColonyTour();
   const here = organismIndexOf(currentModel);
   const from = here < 0 ? 0 : here;
   const next = ORGANISMS[(from + delta + ORGANISMS.length) % ORGANISMS.length];
   const start = CHAPTER_STARTS[CHAPTERS.indexOf(next)];
-  if (start >= 0) showModel(start, { fit: "start" });
+  if (start >= 0) showModel(start, { fit: "start", hop: true });
 }
 
 for (const [chapterIndex, chapter] of CHAPTERS.entries()) {
@@ -368,7 +412,11 @@ for (const [chapterIndex, chapter] of CHAPTERS.entries()) {
     event.stopPropagation();
     closeChapterMenu();
     const target = Number(item.dataset.modelIndex);
-    if (Number.isFinite(target) && target >= 0) showModel(target, { fit: "start" });
+    if (Number.isFinite(target) && target >= 0) {
+      stopAutoZoom();
+      stopColonyTour();
+      showModel(target, { fit: "start", hop: true });
+    }
   });
   chapterMenu.append(item);
 }
@@ -402,9 +450,17 @@ function updateChapterJump() {
   }
 }
 
+function paintColourCover() {
+  const tone = toneOf(currentModel);
+  colourSwatch?.style.setProperty("--fact-tone", tone);
+  titleColourCover?.style.setProperty("--fact-tone", tone);
+}
+
 function updatePartsNav() {
   const parts = partsOf(currentModel);
-  partsEl.hidden = parts.length === 0;
+  const hide = parts.length === 0;
+  partsEl.hidden = hide;
+  if (titlePartsEl) titlePartsEl.hidden = hide;
   if (!parts.length) {
     partsCardsEl.replaceChildren();
     return;
@@ -430,26 +486,30 @@ function updatePartsNav() {
 
 initMediaTray();
 
-function setViewerAdmin(open) {
-  if (!viewerAdmin || !viewerAdminHit) return;
+function setViewerAdmin(open, { focusMore = false } = {}) {
+  if (!viewerAdmin) return;
   viewerAdmin.hidden = !open;
-  viewerAdminHit.setAttribute("aria-expanded", String(open));
+  viewerAdminHit?.setAttribute("aria-expanded", String(open));
+  if (open && focusMore) {
+    const more = viewerAdmin.querySelector(".more");
+    if (more instanceof HTMLDetailsElement) more.open = true;
+    more?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
 }
 
-viewerAdminHit?.addEventListener("click", () => {
-  setViewerAdmin(viewerAdmin?.hidden !== false);
-});
+viewerAdminHit?.addEventListener("click", () => setViewerAdmin(Boolean(viewerAdmin?.hidden)));
+viewerMoreHit?.addEventListener("click", () => setViewerAdmin(true, { focusMore: true }));
 viewerAdminDone?.addEventListener("click", () => setViewerAdmin(false));
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  if (viewerAdmin && !viewerAdmin.hidden) {
-    setViewerAdmin(false);
+  if (!chapterMenu.hidden) {
+    closeChapterMenu();
     event.preventDefault();
     return;
   }
-  if (!chapterMenu.hidden) {
-    closeChapterMenu();
+  if (viewerAdmin && !viewerAdmin.hidden) {
+    setViewerAdmin(false);
     event.preventDefault();
     return;
   }
@@ -477,9 +537,9 @@ function updateTitleHeader() {
   updateChapterJump();
   const org = organismIndexOf(currentModel);
   modelCount.textContent = org < 0 ? "" : `${org + 1} / ${ORGANISMS.length}`;
-  chapterOrganismEl.textContent = chapter.organism;
-  chapterOrganismEl.hidden = chapter.id === "also";
-  chapterOrganismEl.style.fontStyle = chapter.id === "also" ? "normal" : "italic";
+  chapterOrganismEl.innerHTML = "Specimen view.<br />Hand dial or hand zoom.";
+  chapterOrganismEl.hidden = false;
+  chapterOrganismEl.style.fontStyle = "normal";
   const redundantTitle =
     currentModel.viewType === "WHOLE CELL" || currentModel.title === chapter.title;
   titleEl.hidden = redundantTitle;
@@ -855,7 +915,7 @@ function updateZoomRead() {
   else zoomCaptionEl.textContent = "zoom";
 }
 
-function startAutoZoom(delay = 1000, to = hairCloseDistance, pass = false) {
+function startAutoZoom(delay = 1000, to = hairCloseDistance, pass = false, fast = false) {
   stopAutoZoom();
   if (viewMode !== "hair") return;
   holdStill();
@@ -868,12 +928,18 @@ function startAutoZoom(delay = 1000, to = hairCloseDistance, pass = false) {
   }
   const handoff = leaving.visible && loadFit === "arrive";
   const span = Math.log(from / to);
-  const duration = pass
-    ? THREE.MathUtils.clamp(span * 90, 420, 900)
-    : handoff
-      ? THREE.MathUtils.clamp(span * 220, 1400, 2400)
-      : THREE.MathUtils.clamp(span * 380, 2200, 5600);
-  autoZoom = { start: performance.now() + delay, from, to, duration, handoff, pass };
+  const duration = fast
+    ? THREE.MathUtils.clamp(span * 42, CHAPTER_ZOOM_MIN_MS, CHAPTER_ZOOM_MAX_MS)
+    : pass
+      ? THREE.MathUtils.clamp(span * 90, 420, 900)
+      : handoff
+        ? THREE.MathUtils.clamp(span * 220, 1400, 2400)
+        : THREE.MathUtils.clamp(span * 380, 2200, 5600);
+  autoZoom = { start: performance.now() + delay, from, to, duration, handoff, pass, fast };
+}
+
+function startChapterHopZoom() {
+  startAutoZoom(CHAPTER_HAIR_HOLD_MS, hairCloseDistance, false, true);
 }
 
 function startPassZoom(delay = 280) {
@@ -887,7 +953,11 @@ function startPassZoom(delay = 280) {
 function stepAutoZoom(now) {
   if (!autoZoom || now < autoZoom.start) return;
   const t = Math.min(1, (now - autoZoom.start) / autoZoom.duration);
-  const eased = autoZoom.handoff ? t * t * (3 - 2 * t) : t * t;
+  const eased = autoZoom.handoff
+    ? t * t * (3 - 2 * t)
+    : autoZoom.fast
+      ? 1 - (1 - t) ** 2.4
+      : t * t;
   const distance = Math.exp(
     Math.log(autoZoom.from) + (Math.log(autoZoom.to) - Math.log(autoZoom.from)) * eased,
   );
@@ -1351,13 +1421,29 @@ function applyLoadedView() {
   clearLeaving();
   if (loadFit === "start") {
     if (install) {
-      showColony(1);
-      updateInstallId();
-      updateScaleLadder();
-      updateZoomRead();
-      updateColonyScale();
-      if (tourOn) startColonyTour();
-    } else startAutoZoom();
+      if (chapterHop) {
+        chapterHop = false;
+        hideColony();
+        stopColonyTour();
+        tourOn = true;
+        updateInstallId();
+        updateScaleLadder();
+        updateZoomRead();
+        startChapterHopZoom();
+      } else {
+        showColony(1);
+        updateInstallId();
+        updateScaleLadder();
+        updateZoomRead();
+        updateColonyScale();
+        if (tourOn) startColonyTour();
+      }
+    } else if (chapterHop) {
+      chapterHop = false;
+      startChapterHopZoom();
+    } else {
+      startAutoZoom();
+    }
   }
 }
 
@@ -1613,7 +1699,7 @@ function fillMoreInfo() {
   const colour = currentModel.colourNote || "";
   colourNoteEl.textContent = colour;
   colourNoteEl.hidden = !colour;
-  colourSwatch.style.setProperty("--fact-tone", toneOf(currentModel));
+  paintColourCover();
   moreName.innerHTML = currentModel.organism
     ? `<em>${currentModel.organism}</em>`
     : currentModel.title;
@@ -1631,6 +1717,7 @@ function showModel(index, options = {}) {
   modelIndex = (index + MODELS.length) % MODELS.length;
   currentModel = MODELS[modelIndex];
   loadFit = options.fit ?? "start";
+  chapterHop = options.hop === true;
   if (loadFit === "start" || loadFit === "object") carryDistance = 0;
   updateTitleHeader();
   const hash = new URLSearchParams();
@@ -1673,6 +1760,7 @@ function showModel(index, options = {}) {
       if (loadFit === "arrive") leaving.visible = false;
       maybeClearLeaving();
       prefetchChapterSizes();
+      updatePartsNav();
       zoomCrossing = false;
     },
     undefined,
@@ -1706,7 +1794,7 @@ if (install) {
   startInstallColony(document.querySelector("#colony-view"), {
     onEnterCell() {
       enterInstallCell("hair");
-      if (tourOn) startAutoZoom(400);
+      if (tourOn) startChapterHopZoom();
     },
     onLeave() {
       stopTour();

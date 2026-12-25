@@ -249,6 +249,33 @@ main {
   gap: 10px;
 }
 
+.scope-zoom {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+
+.scope-zoom button {
+  width: 36px;
+  height: 36px;
+  font: 20px/1 "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: rgba(18, 16, 14, 0.72);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.scope-zoom button:hover {
+  border-color: var(--accent);
+}
+
+html.install .scope-zoom {
+  display: none;
+}
+
 #scale-label {
   display: inline-block;
   min-width: 5.6ch;

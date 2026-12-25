@@ -24,69 +24,34 @@
                 <span class="chapter-trigger-label" id="chapter-jump-current">Shewanella</span>
               </button>
               <ul class="chapter-menu" id="chapter-jump-menu" role="listbox" tabindex="-1" hidden></ul>
-              <span class="chapter-organism" id="chapter-organism"></span>
-              <p class="count" id="model-count">1 / 5</p>
+              <span class="chapter-organism" id="chapter-organism">Specimen view.<br />Hand dial or hand zoom.</span>
             </div>
             <div class="switch" role="group" aria-label="Organism">
-              <div class="switch-buttons">
-                <button type="button" class="arrow" id="prev-model" aria-label="Previous organism">←</button>
-                <button type="button" class="arrow" id="next-model" aria-label="Next organism">→</button>
+              <div class="switch-stack">
+                <div class="switch-buttons">
+                  <button type="button" class="arrow" id="prev-model" aria-label="Previous organism">←</button>
+                  <button type="button" class="arrow" id="next-model" aria-label="Next organism">→</button>
+                </div>
+                <p class="count" id="model-count">1 / 5</p>
               </div>
             </div>
           </div>
-          <h1 id="model-title" hidden>Shewanella</h1>
-          <p class="organism" id="organism" hidden><em></em></p>
-          <section class="parts" id="parts" hidden>
-            <p class="kicker">Scale</p>
-            <ol class="scale-ladder" id="scale-ladder"></ol>
+          <div class="title-foot">
+            <span class="title-cover" id="title-colour-cover" aria-hidden="true"></span>
+            <button type="button" class="title-more" id="viewer-more-hit">More info</button>
+          </div>
+          <section class="title-parts" id="title-parts" hidden aria-label="Parts">
+            <p class="kicker title-parts-kicker">Parts</p>
             <div class="parts-cards" id="parts-cards"></div>
           </section>
-          <div class="fact" id="fact-widget">
-            <span class="fact-swatch" id="colour-swatch" aria-hidden="true"></span>
-            <div class="fact-body">
-              <p class="fact-colour" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>
-              <p class="fact-meta">
-                <span id="fact-size">—</span>
-                <button type="button" class="text-link hair-link" id="hair-link" aria-label="Compare width with a hair" title="Compare this size with the width of a hair">
-                  <span class="hair-mark" aria-hidden="true"></span>
-                  <span id="hair-link-label">Hair</span>
-                </button>
-              </p>
-            </div>
-          </div>
-          <details class="more">
-            <summary>More info</summary>
-            <dl class="more-grid">
-              <div>
-                <dt>Name</dt>
-                <dd id="more-name"></dd>
-              </div>
-              <div>
-                <dt>Colour</dt>
-                <dd id="more-colour"></dd>
-              </div>
-              <div>
-                <dt>Source</dt>
-                <dd id="more-source"></dd>
-              </div>
-              <div>
-                <dt>Size</dt>
-                <dd id="scale-note">—</dd>
-              </div>
-            </dl>
-            <div id="more-copy"></div>
-          </details>
+          <h1 id="model-title" hidden>Shewanella</h1>
+          <p class="organism" id="organism" hidden><em></em></p>
         </header>
         <section class="media-tray" id="media-tray" hidden aria-label="External materials and media">
           <p class="media-tray-kicker">Media</p>
           <div class="media-tray-scroll" id="media-tray-scroll"></div>
         </section>
       </div>
-
-      <aside class="panel hair-panel" id="hair-panel" hidden>
-        <p id="hair-unit">1 unit = 1 Å = 0.1 nm.</p>
-        <p id="hair">Comparing with a head hair…</p>
-      </aside>
 
       <div class="zoom-read" id="zoom-read" aria-live="polite">
         <span class="zoom-figure">
@@ -101,31 +66,82 @@
         <span class="install-name" id="install-name">Shewanella</span>
       </div>
 
-      <div class="scale" id="scale" hidden>
-        <span class="bar" id="scale-bar"></span>
-        <span class="scale-copy">
-          <span class="scale-topic">scale</span>
-          <span id="scale-label">1 nm</span>
-        </span>
-      </div>
-
       <nav class="view-switch" aria-label="View">
         <a href="/" aria-current="page">Organisms</a>
-        <a href="/scope/">Microscope</a>
+        <a href="/scope/">Colony</a>
+        <a href="/?install=1">Installation</a>
+        <a href="/ring/">Ring</a>
       </nav>
 
-      <button type="button" class="viewer-admin-hit" id="viewer-admin-hit" aria-label="Admin" aria-expanded="false" aria-controls="viewer-admin">Admin</button>
-      <aside class="viewer-admin" id="viewer-admin" hidden>
-        <a href="/?install=1">Installation</a>
-        <button type="button" id="viewer-admin-done">Hide</button>
-      </aside>
-
       <div class="corner">
+        <button
+          type="button"
+          class="viewer-admin-hit"
+          id="viewer-admin-hit"
+          aria-expanded="false"
+          aria-controls="viewer-admin"
+        >
+          Admin
+        </button>
         <div class="zoom" role="group" aria-label="Zoom">
           <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
           <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
         </div>
       </div>
+
+      <aside class="viewer-admin panel" id="viewer-admin" hidden aria-label="Admin">
+        <section class="parts" id="parts" hidden>
+          <p class="kicker">Scale</p>
+          <ol class="scale-ladder" id="scale-ladder"></ol>
+        </section>
+        <div class="fact fact--compact" id="fact-widget">
+          <span class="fact-swatch" id="colour-swatch" aria-hidden="true"></span>
+          <div class="fact-body">
+            <p class="fact-meta">
+              <span id="fact-size">—</span>
+              <button type="button" class="text-link hair-link" id="hair-link" aria-label="Compare width with a hair" title="Compare this size with the width of a hair">
+                <span class="hair-mark" aria-hidden="true"></span>
+                <span id="hair-link-label">Hair</span>
+              </button>
+            </p>
+            <p class="fact-colour" id="colour-note">Pale rose, for a cell rich in cytochromes.</p>
+          </div>
+        </div>
+        <div class="scale scale--admin" id="scale" hidden>
+          <span class="bar" id="scale-bar"></span>
+          <span class="scale-copy">
+            <span class="scale-topic">scale</span>
+            <span id="scale-label">1 nm</span>
+          </span>
+        </div>
+        <aside class="hair-panel" id="hair-panel" hidden>
+          <p id="hair-unit">1 unit = 1 Å = 0.1 nm.</p>
+          <p id="hair">Comparing with a head hair…</p>
+        </aside>
+        <details class="more" open>
+          <summary>More info</summary>
+          <dl class="more-grid">
+            <div>
+              <dt>Name</dt>
+              <dd id="more-name"></dd>
+            </div>
+            <div>
+              <dt>Colour</dt>
+              <dd id="more-colour"></dd>
+            </div>
+            <div>
+              <dt>Source</dt>
+              <dd id="more-source"></dd>
+            </div>
+            <div>
+              <dt>Size</dt>
+              <dd id="scale-note">—</dd>
+            </div>
+          </dl>
+          <div id="more-copy"></div>
+        </details>
+        <button type="button" class="viewer-admin-done" id="viewer-admin-done">Hide</button>
+      </aside>
 
       <div class="part-marks" id="part-marks" hidden>
         <svg id="part-lines" aria-hidden="true"></svg>
